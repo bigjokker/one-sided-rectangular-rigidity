@@ -1,5 +1,7 @@
 # One-sided rectangular rigidity through rank five
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25622743.svg)](https://doi.org/10.5281/zenodo.25622743)
+
 **bigjokker · Computer-assisted research preprint · Version 1.0.0 · 25 December 2026**
 
 [Read the paper](paper.pdf) · [Check the results](VERIFY.md) · [TeX source](paper.tex) · [Cite this edition](CITATION.cff)
