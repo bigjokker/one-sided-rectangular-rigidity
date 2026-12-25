@@ -1,0 +1,120 @@
+Expected output reference for check.py (Python 3.10+, tested live on Python 3.11.9)
+================================================================================
+
+Notes:
+- Wall-clock `elapsed_s` varies by machine; every mathematical count, equation, row, and SHA-256 digest is deterministic.
+- `modules_checked` is 10 for the full and quick checks.
+- On `python -I -O -B check.py --quick`, expect exit code 1 and:
+  `RuntimeError: Assertions are required; run without -O or -OO.`
+- Counts in rank 4 are signed nonzero vectors; counts in rank 5 are antipodal pairs.
+- `scalar_ray_origin_counts` uses all-origins attribution (a ray may carry multiple tags); the paper quotes only attribution-independent totals.
+
+1. python -I -B check.py --quick
+--------------------------------------------------------------------------------
+Progress lines:
+[quick 1/5] runtime ok (Python 3.11.9, assertions on, stdlib only)
+[quick 2/5] ranks 1-3 invariants ok
+[quick 3/5] rank 4 full ok (9 shapes, 0 survivors)
+  r4 (6/5, 2) q=5: 6X^2 - XY + 5Y^2 = 109 | prime 7 (4AR=5, Euler=-1)
+  r4 (5/4, 2) q=4: 5X^2 - XY + 4Y^2 = 71 | prime 79 (4AR=77, Euler=-1)
+  r4 (4/3, 5/3) q=9: 4X^2 - 2XY + 3Y^2 = 480 | prime 11 (4AR=2, Euler=-1)
+  r4 (4/3, 2) q=3: 4X^2 - XY + 3Y^2 = 41 | prime 47 (4AR=45, Euler=-1)
+  r4 (3/2, 2) q=2: 3X^2 - XY + 2Y^2 = 19 | prime 23 (4AR=21, Euler=-1)
+  r4 (5/3, 2) q=3: 5X^2 - 2XY + 3Y^2 = 88 | prime 7 (4AR=3, Euler=-1)
+  r4 (2, 2) q=1: 2X^2 - XY + Y^2 = 5 | prime 7 (4AR=5, Euler=-1)
+  r4 (2, 5/2) q=2: 4X^2 - XY + 2Y^2 = 26 | prime 31 (4AR=13, Euler=-1)
+  r4 (5/2, 3) q=2: 5X^2 - XY + 2Y^2 = 33 | box + diff rule
+[quick 4/5] rank 5 witnesses ok (3 primary terminal rows excluded, 2 extra rows rejected by primary cutoff)
+  r5 [7, 14, 14, 16, 28]: 14X^2 - 7XY + 7Y^2 = 343*5 = 1715 -> 2X^2 - XY + Y^2 = 245 | disc=-7, prime rho=5, disc mod rho=3, Euler=-1, box=[]
+  r5 [46, 69, 92, 96, 138]: 69X^2 - 23XY + 46Y^2 = 12167*19 = 231173 -> 3X^2 - XY + 2Y^2 = 10051 | disc=-23, prime rho=19, disc mod rho=15, Euler=-1, box=[]
+  r5 [141, 188, 282, 288, 376]: 188X^2 - 47XY + 141Y^2 = 103823*41 = 4256743 -> 4X^2 - XY + 3Y^2 = 90569 | disc=-47, prime rho=41, disc mod rho=35, Euler=-1, box=[]
+[quick 5/5] rank 6 binary equality (through norm 12) and rank 7 extension ok
+
+Key JSON fields:
+- "verdict": "PASS quick"
+- "rank_4.rows_hash": "2562df648931e665e9a31cc8f2879983435e8f986b9879aeeaa389d00a081280"
+- "rank_4.survivors": 0
+- "rank_5_quick.sample_segment": [[0, 0, 0, 0, 1], [1, 2, 2, 3, 3]]
+- "rank_5_quick.sample_segment_points": 45
+- "rank_5_quick.planted_stage6_recovered": [3, 5]
+- "rank_5_quick.alternate_extra_rows_excluded_by_primary_cutoff": [[26, 65, 78, 80, 195], [316, 395, 632, 640, 790]]
+- "rank_6_and_7.theta_checked_through": 12
+
+2. python -I -B check.py
+--------------------------------------------------------------------------------
+Progress lines:
+[stage 1/7] runtime ok (Python 3.11.9, assertions on, stdlib only)
+[stage 2/7] ranks 1-3 invariants ok
+[stage 3/7] rank 4 complete (153 resultants, 9 shapes, 0 survivors)
+  r4 (6/5, 2) q=5: 6X^2 - XY + 5Y^2 = 109 | prime 7 (4AR=5, Euler=-1)
+  r4 (5/4, 2) q=4: 5X^2 - XY + 4Y^2 = 71 | prime 79 (4AR=77, Euler=-1)
+  r4 (4/3, 5/3) q=9: 4X^2 - 2XY + 3Y^2 = 480 | prime 11 (4AR=2, Euler=-1)
+  r4 (4/3, 2) q=3: 4X^2 - XY + 3Y^2 = 41 | prime 47 (4AR=45, Euler=-1)
+  r4 (3/2, 2) q=2: 3X^2 - XY + 2Y^2 = 19 | prime 23 (4AR=21, Euler=-1)
+  r4 (5/3, 2) q=3: 5X^2 - 2XY + 3Y^2 = 88 | prime 7 (4AR=3, Euler=-1)
+  r4 (2, 2) q=1: 2X^2 - XY + Y^2 = 5 | prime 7 (4AR=5, Euler=-1)
+  r4 (2, 5/2) q=2: 4X^2 - XY + 2Y^2 = 26 | prime 31 (4AR=13, Euler=-1)
+  r4 (5/2, 3) q=2: 5X^2 - XY + 2Y^2 = 33 | box + diff rule
+[stage 4/7] rank 5 gap-cone cover complete (9419 retained cones, 1:2:2 children=13)
+[stage 5/7] rank 5 intervals specialized (1981 open intervals -> 15324 unique primitive scalar rays; singleton ratios recorded: 14, all already in the list)
+[stage 6/7] rank 5 scalar tests and final box complete (69 primal triples on 64 weights, 3 primary terminal rows excluded, 0 unresolved)
+  r5 [7, 14, 14, 16, 28]: 14X^2 - 7XY + 7Y^2 = 343*5 = 1715 -> 2X^2 - XY + Y^2 = 245 | disc=-7, prime rho=5, disc mod rho=3, Euler=-1, box=[]
+  r5 [46, 69, 92, 96, 138]: 69X^2 - 23XY + 46Y^2 = 12167*19 = 231173 -> 3X^2 - XY + 2Y^2 = 10051 | disc=-23, prime rho=19, disc mod rho=15, Euler=-1, box=[]
+  r5 [141, 188, 282, 288, 376]: 188X^2 - 47XY + 141Y^2 = 103823*41 = 4256743 -> 4X^2 - XY + 3Y^2 = 90569 | disc=-47, prime rho=41, disc mod rho=35, Euler=-1, box=[]
+[stage 7/7] rank 6 binary equality (through norm 25) and rank 7 extension ok
+
+Key JSON fields:
+- "verdict": "PASS full"
+- "rank_4.rows_hash": "2562df648931e665e9a31cc8f2879983435e8f986b9879aeeaa389d00a081280"
+- "rank_4.layer_equations": 9 entries (8 excluded_by_prime, 1 box_and_diff_required)
+- "rank_5.level_counts": (135,108,10), (6450,12,5733), (3368,3,8899), (524,1,9410)
+- "rank_5.exceptional_122_children": 13
+- "rank_5.retained_cones": 9419
+- "rank_5.zero_weight_auxiliary_rays": [[0, 0, 0, 0, 1]]
+- "rank_5.open_intervals": 1981
+- "rank_5.segment_counts": {"binary_deficit": 1833, "polynomial_roots": 45, "singleton_feasible_profiles": 23, "ternary_deficit": 4884, "ternary_profiles": 84}
+- "rank_5.scalar_ray_count": 15324
+- "rank_5.singleton_ratios_unique": 14
+- "rank_5.singleton_all_already_in_list": true
+- "rank_5.scalar_ray_origin_attribution": "all_origins_per_ray (a ray may carry multiple tags)"
+- "rank_5.scalar_ray_origin_counts": {"binary_collision": 5831, "endpoint": 8048, "poly_root": 42, "singleton": 14, "split_c_xa": 166, "ternary_collision": 2323}
+- "rank_5.scalar_rays_sha256": "a455e16959a49a551b72c11a613182c0730d5833bd38ac9f0ac529025c015dc3"
+- "rank_5.primal_triples": 69
+- "rank_5.primal_weight_lists": 64
+- "rank_5.primal_triples_sha256": "a3d58f070e43dd5e532aee285955d8422710992cec6c503289df9d1beea61c2a"
+- "rank_5.dual_survivors": 3
+- "rank_5.unresolved": 0
+- "rank_5.stage6_primary_rows":
+  - [7, 14, 14, 16, 28], k=112, scaled_dual [4, 7, 8, 8, 16], triple_dual [8, 4, 0], reduced 2X^2 - XY + Y^2 = 5*7^2 = 245, disc=-7, prime rho=5, disc mod rho=3, Euler=-1, anisotropic_mod_rho=true, v_rho_rhs=1, box [7, 14], solutions=[]
+  - [46, 69, 92, 96, 138], k=2208, scaled_dual [16, 23, 24, 32, 48], triple_dual [24, 8, 0], reduced 3X^2 - XY + 2Y^2 = 19*23^2 = 10051, disc=-23, prime rho=19, disc mod rho=15, Euler=-1, anisotropic_mod_rho=true, v_rho_rhs=1, box [46, 69], solutions=[]
+  - [141, 188, 282, 288, 376], k=13536, scaled_dual [36, 47, 48, 72, 96], triple_dual [48, 12, 0], reduced 4X^2 - XY + 3Y^2 = 41*47^2 = 90569, disc=-47, prime rho=41, disc mod rho=35, Euler=-1, anisotropic_mod_rho=true, v_rho_rhs=1, box [141, 188], solutions=[]
+- "rank_6_and_7.weight_enumerator": [[0, 1], [2, 3], [4, 3], [6, 1]]
+- "rank_6_and_7.gram_det_each": 64
+- "rank_6_and_7.theta_checked_through": 25
+- "rank_6_and_7.nonzero_norm_counts": [[2, 12], [4, 60], [6, 160], [8, 252], [10, 312], [12, 544], [14, 960], [16, 1020], [18, 876], [20, 1560], [22, 2400], [24, 2080]]
+- "rank_6_and_7.L2_nonparallel_abs_dots": {"0": 12, "1": 48}
+
+3. python -I -B check.py --damage
+--------------------------------------------------------------------------------
+30 controls (file path in Python traceback varies by extraction location):
+- 27 hard_fail controls: all CAUGHT
+  - Runtime guards: disabled_assertions, missing_dependency
+  - Rank 4: vanishing_det_polynomial_r4, rank4_omit_difference_norm, rank4_wrong_denominator_q
+  - Rank 5 cones/intervals: remove_feasible_endpoint, suppress_coincident_demand, exclude_singleton_interval, omit_c_xa_split, alter_cone_ray, omit_exceptional_122, vanishing_det_polynomial_r5, drop_b_lt_c_nearmiss_12224
+  - Rank 5 scalar: lose_sign_primal_q, lose_sign_dual_Q, dual_scale_2kg, dual_missing_factor_4, unchecked_cutoff_precondition
+  - Rank 5 last layer: alter_terminal_row, unsupported_extra_row, stage6_shortened_box, stage6_halve_X_bound, congruence_rejects_square_disc, congruence_rejects_rhs_div_rho2, congruence_rejects_composite_rho
+  - Rank 6: damage_rank6_code_bit, damage_rank6_orthogonal_C2
+- 2 coherent_upstream controls: all CAUGHT (coherent_upstream_dual_cutoff, coherent_upstream_cone_level3)
+- 1 weaker_verdict_unchanged control: OBSERVED (weaker_base_rectangle_i_min_minus8)
+
+Key JSON fields:
+- "verdict": "PASS damage"
+- "controls_total": 30
+- "expected_caught": 29
+- "caught": 29
+- "weaker_unchanged_documented": 1
+- "unexpected_accepts": []
+
+4. Optional SHA-256 helper: python -I -B integrity.py
+--------------------------------------------------------------------------------
+Verifies the 13 required files in SHA256SUMS (rejects -O, malformed lines, unsafe paths, missing files, omitted or repeated entries, and digest mismatches).

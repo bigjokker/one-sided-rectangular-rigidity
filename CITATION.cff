@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Please cite the paper below when using its results or its checker."
+title: "One-sided rectangular rigidity through rank five"
+type: software
+authors:
+  - name: "bigjokker"
+version: "1.0.0"
+date-released: "2026-12-25"
+license:
+  - MIT
+  - CC-BY-4.0
+abstract: "A lattice is rectangular if it has an orthogonal basis. In rank at most five, a lattice with the same squared vector lengths, counted with multiplicity, as a rectangular lattice is isometric to it, for arbitrary positive real weights. Only one of the two lattices is assumed rectangular. Equivalently, a flat torus of dimension at most five that is isospectral to a rectangular torus is isometric to it. A published pair in rank six shows that the bound cannot be raised. The proof is computer-assisted in rank five. A standard-library Python program regenerates the finite lists exactly and checks them. The code is under MIT and the paper and documentation under CC BY 4.0."
+keywords:
+  - "rectangular lattices"
+  - "flat tori"
+  - "isospectral lattices"
+  - "theta series"
+  - "length spectrum"
+  - "computer-assisted proof"
+preferred-citation:
+  type: unpublished
+  authors:
+    - name: "bigjokker"
+  title: "One-sided rectangular rigidity through rank five"
+  year: 2026
+  version: "1.0.0"
+  notes: "Computer-assisted research preprint with an exact verification program, 25 December 2026."

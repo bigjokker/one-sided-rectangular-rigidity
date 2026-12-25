@@ -1,0 +1,1690 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={One-sided rectangular rigidity through rank five},pdfauthor={bigjokker}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\numberwithin{table}{section}
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.04}
+\makeatletter
+\def\ps@paper{\def\@oddhead{\normalfont\small bigjokker\hfil One-sided rectangular rigidity through rank five\hfil\thepage}%
+\let\@evenhead\@oddhead\def\@oddfoot{}\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{paper}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries One-sided rectangular rigidity through rank five\par}
+\medskip
+{\large bigjokker}\\[2pt]
+{\small Version 1.0.0 \quad$\cdot$\quad 25 December 2026 \quad$\cdot$\quad Computer-assisted research preprint}
+\end{center}
+
+\begin{abstract}
+\noindent
+A lattice is rectangular if it has an orthogonal basis. We prove that in rank at most five a lattice with the same
+squared vector lengths, counted with multiplicity, as a rectangular lattice is isometric to it, for arbitrary
+positive real weights. Only one of the two lattices is assumed to be rectangular. Equivalently, a flat torus of
+dimension at most five with the same Laplace spectrum as a rectangular torus is isometric to it. A published pair in
+rank six shows that the bound cannot be raised, even when all weights are equal, and orthogonal sums carry the failure
+to every higher rank. The proof starts from Poisson summation, which makes the dual lattice isospectral to the dual
+target. Short vectors of the lattice and of its dual are then forced into orthogonal planes. In rank four, comparing
+determinants gives weights of the shape $(1,a,b,ab)$ and two required vectors leave nine rational shapes; in rank five
+the two planes reduce the problem to finitely many rational weight vectors. A Python program using only the
+standard library regenerates the finite lists exactly and checks them. Three weight lists survive, and a
+congruence modulo one prime excludes each of them.
+\end{abstract}
+
+\section{The question}\label{sec:intro}
+
+A \emph{lattice} of rank $n$ is a free abelian group $L\cong\Z^n$ with a positive definite real inner product
+$\langle\,\cdot,\cdot\,\rangle$; equivalently, a discrete subgroup spanning a Euclidean space of dimension $n$.
+The \emph{norm} of a vector is its squared length $|v|^2=\langle v,v\rangle$. For $t>0$ let
+\[
+ N_L(t)=\#\{v\in L:\ |v|^2=t\},
+\]
+counting $v$ and $-v$ separately. Two lattices with $N_L=N_M$ are called \emph{isospectral}: they have the same
+squared lengths with the same multiplicities. Isometric lattices are isospectral, and the converse fails in general;
+the survey \cite{NRR} describes the history, from Milnor's pair of sixteen-dimensional flat tori to Schiemann's
+proof that the converse holds in rank at most three \cite{Sch}.
+
+This paper concerns the \emph{rectangular} lattices. For positive real numbers $s_1\le\dots\le s_n$ write
+\[
+ \langle s_1,\dots,s_n\rangle=\Z e_1\oplus\dots\oplus\Z e_n,\qquad \langle e_i,e_j\rangle=s_i\delta_{ij},
+\]
+and call $s_1,\dots,s_n$ its \emph{weights}. The question is \emph{one-sided}: given a rectangular lattice $R$ and an
+arbitrary lattice $L$ isospectral to $R$, must $L$ be isometric to $R$?
+
+Rydell asked this question in the language of flat tori just before proposing a more general conjecture on
+products \cite[Section~3.3]{Rydell}. The distinction between one rectangular input and two also appears in
+\cite[Section~3.3.1]{NRR}. We address the rectangular case.
+
+\subsection{Two sides and one side}
+If $L$ is also known to be rectangular, the answer is yes in every rank \cite[Theorem~2.35]{NRR}: the least norm of a
+rectangular lattice is its least weight, the axis of that weight splits off on both sides, and induction finishes.
+Nothing of this kind is available when only $R$ is rectangular. The competitor $L$ enters only through its length
+list. A priori it need not contain two orthogonal vectors, its Gram matrices need not be rational, and the vectors of
+the norms $s_1,\dots,s_n$ that the counts provide need not span $L$. The question is whether the length list alone
+forces the orthogonal structure. In rank six it does not.
+
+\begin{example}[the published rank-six pair]\label{ex:six}
+Let $C_1,C_2\subset\mathbb F_2^6$ be the binary codes spanned by
+\[
+ C_1:\ 110000,\ 001100,\ 000011,\qquad C_2:\ 101000,\ 001010,\ 010111,
+\]
+and let $\Lambda_i=\{u\in\Z^6:\ u\bmod 2\in C_i\}$ with the standard inner product. Each code has one word of weight
+$0$, three of weight $2$, three of weight $4$ and one of weight $6$. The vectors of $\Lambda_i$ reducing to a word $c$
+are those whose odd coordinates are exactly the support of $c$, so a permutation of coordinates matches them, norm for
+norm, with the vectors reducing to any other word of the same weight. Hence $\Lambda_1$ and $\Lambda_2$ are
+isospectral. The vectors $(1,1),(1,-1)$ on each pair of coordinates form an orthogonal basis of $\Lambda_1$, so
+$\Lambda_1\cong\langle 2,2,2,2,2,2\rangle\cong\sqrt2\,\Z^6$. In $\Lambda_2$ the least norm is $2$, and the two vectors
+$(1,0,1,0,0,0)$ and $(0,0,1,0,1,0)$ of norm $2$ have inner product $1$. In a rectangular lattice $\langle s_1,\dots,s_n\rangle$ a vector $\sum u_ie_i$ has
+norm $\sum s_iu_i^2\ge s_1\sum u_i^2$, so the vectors of least norm are the vectors $\pm e_i$ of least weight, and
+two of them are orthogonal or opposite. Hence $\Lambda_2$ is isospectral to $\langle2,\dots,2\rangle$ but not rectangular.
+This is the pair $\Lambda,\Omega$ of \cite[Proposition~3.14]{NRR}; Section~\ref{sec:six} checks it from its generators.
+\end{example}
+
+Adding the same rectangular summand $\langle 2,\dots,2\rangle$ to both lattices keeps them isospectral, keeps the
+first rectangular and keeps the two nonorthogonal shortest vectors in the second. So the one-sided statement fails in
+every rank $n\ge6$, already when all weights are equal.
+
+\subsection{Result}
+\begin{theorem}\label{thm:main}
+Let $1\le n\le 5$, let $s_1,\dots,s_n$ be positive real numbers and $R=\langle s_1,\dots,s_n\rangle$. Every lattice of
+rank $n$ isospectral to $R$ is isometric to $R$.
+\end{theorem}
+
+The weights are arbitrary positive reals, and equal weights are allowed. For equal weights the theorem says that a
+lattice of rank at most five isospectral to a scaled $\Z^n$ is a scaled $\Z^n$. This case is stated in
+\cite[Proposition~3.14]{NRR}, whose proof attributes it to Conway \cite[p.~60]{Conway}; we have not consulted that
+source. In ranks
+one to three the theorem is a special case of Schiemann's theorem \cite{Sch}; Section~\ref{op:sec:small} gives a short
+direct proof, which the later ranks use. Example~\ref{ex:six} shows that the bound $n\le5$ cannot be raised, for equal
+weights as well as for general ones. We make no claim of priority.
+
+\begin{corollary}[flat tori]\label{cor:tori}
+Let $\Gamma\subset\R^n$ be a lattice with $n\le5$, and let $\ell_1,\dots,\ell_n>0$. If the flat torus $\R^n/\Gamma$ has
+the same Laplace eigenvalues on functions, with multiplicities, as the rectangular torus
+$\R/\ell_1\Z\times\dots\times\R/\ell_n\Z$, then the two tori are isometric.
+\end{corollary}
+
+\begin{proof}
+The functions $x\mapsto e^{2\pi i\langle\xi,x\rangle}$ with $\xi$ in the dual lattice $\Gamma^\#$ form an
+orthogonal basis of $L^2(\R^n/\Gamma)$ and have eigenvalues $4\pi^2|\xi|^2$. So the spectrum, with multiplicities,
+is the single eigenvalue zero together with $4\pi^2$ times the positive squared lengths of the \emph{frequency lattice} $\Gamma^\#$. The frequency lattice of the
+rectangular torus is $\langle \ell_1^{-2},\dots,\ell_n^{-2}\rangle$. By Theorem~\ref{thm:main} the two frequency
+lattices are isometric; since both span $\R^n$, the isometry extends to a linear isometry $\phi$ of $\R^n$ with
+$\phi(\Gamma^\#)$ equal to that frequency lattice. An isometry carries duals to duals,
+so $\phi(\Gamma)=\bigl(\phi(\Gamma^\#)\bigr)^\#=\bigoplus_{i=1}^n\ell_i\Z e_i$, with $e_i$ the standard unit vectors. This is the period lattice of the
+rectangular torus, and $\phi$ induces an isometry of the tori.
+\end{proof}
+
+By the Poisson step of Section~\ref{sec:poisson} one may equally apply the theorem to the period lattices, which are
+isospectral when the frequency lattices are.
+
+\subsection{How the proof goes}
+Poisson summation turns one isospectrality into two: $L$ and its dual $L^\#$ are isospectral to $R$ and to
+$R^\#=\langle 1/s_1,\dots,1/s_n\rangle$, and $\det L=s_1\cdots s_n$. A vector of $L$ of norm $s_i$ and a vector
+of $L^\#$ of norm $1/s_j$ with $s_i\le s_j$ have an integral inner product of absolute value at most one; if the value
+$\pm1$ occurs, an axis splits off orthogonally and the theta series can be divided by that of the axis
+(Section~\ref{op:sec:layers}). So in a hypothetical counterexample of least rank all such inner products vanish. Ranks one to three
+follow at once. In rank four the first three norms on each side fit into a plane, the two planes are orthogonal, and
+comparing determinants forces the weights into the shape $(1,a,b,ab)$; two required vectors leave nine rational
+shapes, and a missing layer excludes them (Section~\ref{op:sec:four}). In rank five the two short planes leave one
+perpendicular direction whose heights over the two planes are reciprocal; this reduces the problem to the five weights
+alone (Section~\ref{op:sec:five}). A finite calculation in exact arithmetic then covers all positive weights
+(Sections~\ref{lf:cover} and~\ref{lf:scalar}), and three rows remain. A congruence modulo one prime removes each of
+them (Section~\ref{sec:last}).
+
+The irrational weights are handled by a specialization argument (Section~\ref{op:sec:special}): a counterexample with real
+weights gives one with rational weights. Everything after that point is exact rational arithmetic.
+
+\subsection{What is computed}
+Table~\ref{tab:map} lists each step with the kind of argument behind it. A program in the Python standard library
+regenerates every finite list from the stated definitions and checks it; Section~\ref{sec:check} explains how to run
+it and what to compare.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.20\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}@{}}\toprule
+Step & Section & Kind of argument\\\midrule
+Poisson step, pairing rule, splitting, cancellation & \ref{sec:poisson}, \ref{op:sec:layers} & hand\\
+Specialization from real to rational weights & \ref{op:sec:special} & hand\\
+Ranks one to three & \ref{op:sec:small} & hand\\
+Rank four: triangles, determinants, factorization & \ref{op:sec:four} & hand\\
+Rank four: nine shapes and the missing layer & \ref{op:sec:four} & hand, except the completeness of the nine shapes:
+a small exact computation (153 quadratics, program stage~3), also checkable by hand from Appendix~\ref{op:app:nine}\\
+Rank five: two planes, heights, the determinant formula, the options for $g$ & \ref{op:sec:five} & hand\\
+Rank five: from weights to finitely many rays & \ref{lf:cover} & computer-assisted (stages~4 and~5)\\
+Rank five: scalar primal and dual tests & \ref{lf:scalar} & computer-assisted (stage~6)\\
+Rank five: the last layer & \ref{sec:last} & hand (congruence); finite box as a control (stage~6)\\
+Rank six and higher & \ref{sec:six} & hand; exact counts as a control (stage~7)\\\bottomrule
+\end{tabular}
+\caption{Steps of the proof and how each is established.}\label{tab:map}
+\end{table}
+
+\paragraph{Scope.} Theorem~\ref{thm:main} is proved for real weights in ranks one to five. The proof in rank five is
+computer-assisted, the computation being exact and finite. The analytic reductions in
+Sections~\ref{sec:prelim}--\ref{op:sec:five} and~\ref{sec:last} are hand arguments that a reader should check; the
+finite steps are listed in Section~\ref{sec:check}. The author used AI assistance in the research, proofs,
+programming, testing, writing and internal review. This edition has no independent human referee report.
+
+\section{Preliminaries}\label{sec:prelim}
+
+\subsection{Lattices, duals and the Poisson step}\label{sec:poisson}
+For a basis of $L$ with Gram matrix $G$ the \emph{determinant} $\det L=\det G$ does not depend on the basis; it is
+the squared covolume. The \emph{dual lattice} is
+\[
+ L^\#=\{y\in L\otimes\R:\ \langle y,x\rangle\in\Z\text{ for all }x\in L\},
+\]
+with Gram matrix $G^{-1}$ in the dual basis, so $\det L^\#=1/\det L$ and $(L^\#)^\#=L$. For
+$R=\langle s_1,\dots,s_n\rangle$ the dual basis is $e_i/s_i$, so $R^\#=\langle 1/s_1,\dots,1/s_n\rangle$ and
+$\det R=s_1\cdots s_n$.
+
+The \emph{theta function} of $L$ is $\theta_L(t)=\sum_{v\in L}e^{-\pi t|v|^2}$ for $t>0$. It determines $N_L$, since
+$\theta_L(t)=1+\sum_{\lambda}N_L(\lambda)e^{-\pi t\lambda}$ over the discrete set of norms $\lambda>0$, and the
+coefficients of such a series are recovered one at a time from the behaviour as $t\to\infty$. Poisson summation
+applied to the Gaussian $x\mapsto e^{-\pi t|x|^2}$, whose Fourier transform on $\R^n$ is
+$\xi\mapsto t^{-n/2}e^{-\pi|\xi|^2/t}$, gives
+\begin{equation}\label{eq:poisson}
+ \theta_L(t)=(\det L)^{-1/2}\,t^{-n/2}\,\theta_{L^\#}(1/t)\qquad(t>0).
+\end{equation}
+
+\begin{lemma}\label{lem:dual}
+If $L$ is isospectral to $R=\langle s_1,\dots,s_n\rangle$, then $\det L=s_1\cdots s_n$ and $L^\#$ is isospectral to
+$R^\#=\langle 1/s_1,\dots,1/s_n\rangle$.
+\end{lemma}
+
+\begin{proof}
+Since $\theta_L=\theta_R$, \eqref{eq:poisson} gives $(\det L)^{-1/2}\theta_{L^\#}(u)=(\det R)^{-1/2}\theta_{R^\#}(u)$
+for all $u=1/t>0$. As $u\to\infty$ both theta functions tend to $1$, so $\det L=\det R$, and then
+$\theta_{L^\#}=\theta_{R^\#}$.
+\end{proof}
+
+Consequently every statement proved below for $L$ and $R$ applies also to $L^\#$ and $R^\#$, whose weights
+$1/s_n\le\dots\le1/s_1$ come in the reverse order. The proof uses this symmetry constantly.
+
+\paragraph{Counting conventions.} Vectors are signed. A \emph{pair} is a set $\{v,-v\}$ with $v\ne0$, and the number of
+vectors of a given nonzero norm is twice the number of pairs. In $R$ the vectors of norm $t$ are the integer solutions
+of $s_1u_1^2+\dots+s_nu_n^2=t$; a solution whose absolute values $(|u_1|,\dots,|u_n|)$ have $k$ nonzero entries
+stands for $2^k$ vectors, that is $2^{k-1}$ pairs. When several such tuples have the same norm their counts add.
+``Through $t$'' includes norm $t$ and ``below $t$'' excludes it.
+
+\paragraph{Doubled inner products.} If all weights are integers, every norm of $L$ is an integer, because $L$ and $R$
+have the same norms. For $u,v\in L$ the \emph{doubled inner product} $2\langle u,v\rangle=|u+v|^2-|u|^2-|v|^2$ is then
+an integer. On the dual side, with $k=\operatorname{lcm}(s_1,\dots,s_n)$, the norms of $L^\#$ multiplied by $k$ are the
+integers $\sum_i (k/s_i)u_i^2$, so doubled inner products in $L^\#$ multiplied by $k$ are integers. We call
+$\sqrt k\,L^\#$, whose norms are those of $L^\#$ multiplied by $k$, the \emph{scaled dual}; its target has the
+integer weights $k/s_n\le\dots\le k/s_1$.
+
+\subsection{Primitive functionals, layers and the pairing rule}\label{op:sec:layers}
+
+Throughout, $L$ is a lattice of rank $n$ in a Euclidean space $V$ of dimension $n$, $L^\#=\{y\in V:\langle y,x\rangle\in\Z\text{ for all }x\in L\}$ is its dual,
+and $R=\langle s_1,\dots,s_n\rangle$ is the rectangular target, with orthogonal basis $e_1,\dots,e_n$ of norms $0<s_1\le\dots\le s_n$.
+A sublattice $M\subseteq L$ is \emph{saturated} if $M=L\cap\operatorname{span}M$.
+
+\begin{lemma}[Projections and layers]\label{op:lem:projection}
+Let $M\subseteq L$ be saturated of rank $r$, let $W=\operatorname{span}M$ and let $\pi$ be the orthogonal projection of $V$ onto $W^\perp$.
+\begin{enumerate}
+\item $\pi(L)$ is a lattice of rank $n-r$ in $W^\perp$ and $\det L=\det M\cdot\det\pi(L)$.
+\item The dual of $\pi(L)$ inside $W^\perp$ is $L^\#\cap W^\perp$.
+\item If $r=n-1$ and $\pi(L)=\Z\,\pi(u)$ with $u\in L$, then $L=M\oplus\Z u$, the coset $M+ku$ lies at squared distance $k^2\det L/\det M$ from $W$, and every vector of $L\setminus M$ has norm at least $\det L/\det M$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $M$ is saturated, $L/M$ is torsion free, so a basis $m_1,\dots,m_r$ of $M$ extends to a basis of $L$ by vectors $u_{r+1},\dots,u_n$.
+Then $\pi(L)$ has the basis $\pi(u_{r+1}),\dots,\pi(u_n)$, and the Gram determinant of the basis of $L$ factors as $\det M\cdot\det\pi(L)$, because replacing each $u_j$ by $\pi(u_j)$ changes it by elements of $W$ and does not change the volume.
+For $y\in W^\perp$ and $x\in L$ we have $\langle y,\pi(x)\rangle=\langle y,x\rangle$, so $y$ pairs integrally with $\pi(L)$ exactly when it pairs integrally with $L$; this is (2).
+For (3), the vectors of $M+ku$ project to $k\pi(u)$, whose squared length is $k^2\det\pi(L)=k^2\det L/\det M$, and the norm of a vector is at least the squared length of its projection.
+\end{proof}
+
+\begin{lemma}[Primitive dual vectors]\label{op:lem:primitive}
+Let $w\in L^\#$ be primitive, for instance a shortest nonzero vector of $L^\#$.
+Then $\langle w,\cdot\rangle$ maps $L$ onto $\Z$; the kernel $S=L\cap w^\perp$ is saturated of rank $n-1$; the layer $\{x\in L:\langle w,x\rangle=k\}$ lies at squared distance $k^2/\lvert w\rvert^2$ from $w^\perp$; and $\det S=\lvert w\rvert^2\det L$.
+\end{lemma}
+
+\begin{proof}
+The image of $\langle w,\cdot\rangle$ is $d\Z$ for some integer $d\ge1$, and then $w/d\in L^\#$, so $d=1$.
+If $\langle w,u\rangle=1$, the orthogonal projection of $u$ to $\R w$ is $w/\lvert w\rvert^2$, of squared length $1/\lvert w\rvert^2$.
+Now apply Lemma~\ref{op:lem:projection}(3) with $M=S$.
+\end{proof}
+
+\begin{lemma}[Pairing rule]\label{op:lem:pairing}
+Let $s>0$, $x\in L$ with $\lvert x\rvert^2\le s$ and $y\in L^\#$ with $\lvert y\rvert^2\le 1/s$.
+Then $\langle x,y\rangle\in\{-1,0,1\}$, and $\langle x,y\rangle\ne0$ only if $\lvert x\rvert^2=s$, $\lvert y\rvert^2=1/s$ and $y=\pm x/s$.
+\end{lemma}
+
+\begin{proof}
+By Cauchy--Schwarz $\lvert\langle x,y\rangle\rvert\le\lvert x\rvert\,\lvert y\rvert\le1$, and the integer $\langle x,y\rangle$ can be $\pm1$ only if both inequalities are equalities.
+\end{proof}
+
+\begin{lemma}[Splitting an axis]\label{op:lem:split}
+If $x\in L$ is nonzero and $x/\lvert x\rvert^2\in L^\#$, then $L=\Z x\oplus(L\cap x^\perp)$, an orthogonal sum.
+\end{lemma}
+
+\begin{proof}
+For $z\in L$ the number $k=\langle z,x/\lvert x\rvert^2\rangle$ is an integer, and $z-kx\in L\cap x^\perp$.
+\end{proof}
+
+\begin{lemma}[Cancelling an axis]\label{op:lem:cancel}
+Suppose $L=\Z x\oplus L'$ and $R=\Z e_i\oplus R'$ are orthogonal sums with $\lvert x\rvert^2=s_i$.
+If $L$ and $R$ have the same norms with multiplicities, so do $L'$ and $R'=\langle s_1,\dots,\widehat{s_i},\dots,s_n\rangle$.
+\end{lemma}
+
+\begin{proof}
+For $t>0$ put $\theta_M(t)=\sum_{z\in M}\exp(-\pi t\lvert z\rvert^2)$.
+Equal norm lists give $\theta_L=\theta_R$, and $\theta_L=\theta_{\Z x}\,\theta_{L'}$, $\theta_R=\theta_{\Z e_i}\,\theta_{R'}$ with $\theta_{\Z x}=\theta_{\Z e_i}>0$.
+Hence $\theta_{L'}=\theta_{R'}$ on $t>0$.
+A function $\sum_\lambda N(\lambda)e^{-\pi\lambda t}$ with nonnegative coefficients, distinct exponents $\lambda\ge0$ without accumulation point and convergence for all $t>0$ determines every $N(\lambda)$: subtract the terms already determined, multiply by $e^{\pi\lambda t}$ for the smallest remaining exponent and let $t\to\infty$.
+So the norm lists of $L'$ and $R'$ agree.
+\end{proof}
+
+\begin{corollary}[A smallest counterexample]\label{op:cor:minimal}
+Suppose the theorem holds in rank $n-1$, and $L$ has the same norm list as $R$ but is not isometric to $R$.
+\begin{enumerate}
+\item The dual $L^\#$ has the same norm list as $R^\#=\langle 1/s_n,\dots,1/s_1\rangle$ and is not isometric to it.
+\item For every weight $s\in\{s_1,\dots,s_n\}$, every $x\in L$ with $\lvert x\rvert^2\le s$ is orthogonal to every $y\in L^\#$ with $\lvert y\rvert^2\le1/s$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) is the Poisson step together with $(L^\#)^\#=L$ and $(R^\#)^\#=R$.
+For (2), if $\langle x,y\rangle\ne0$, Lemma~\ref{op:lem:pairing} gives $\lvert x\rvert^2=s$ and $y=\pm x/s\in L^\#$, so Lemma~\ref{op:lem:split} splits $L=\Z x\oplus L'$.
+Since $s=s_i$ for some $i$, Lemma~\ref{op:lem:cancel} gives $L'$ the norm list of $\langle s_1,\dots,\widehat{s_i},\dots,s_n\rangle$; by the theorem in rank $n-1$ the two are isometric, and so are $L$ and $R$, a contradiction.
+\end{proof}
+
+The restriction to thresholds $s$ that are weights matters: only then does the split axis have the norm of an axis of $R$, so that its theta factor can be cancelled.
+
+\begin{lemma}[The second vector]\label{op:lem:second}
+Assume $n\ge2$. Let $b_1$ be a shortest nonzero vector of a lattice $M$ with the norm list of $R$.
+Then $\Z b_1=M\cap\R b_1$, and for every $t$ the number of vectors of norm $t$ in $M\setminus\Z b_1$ equals the number in $R\setminus\Z e_1$.
+In particular $M\setminus\Z b_1$ has no vector of norm below $s_2$ and has a vector $b_2$ of norm $s_2$, and $b_1,b_2$ are independent.
+\end{lemma}
+
+\begin{proof}
+A shortest vector is primitive, so $M\cap\R b_1=\Z b_1$. Both lines $\Z b_1$ and $\Z e_1$ contain one vector of norm $k^2 s_1$ for each integer $k$, so the counts off the lines agree.
+A vector of $R$ off $\Z e_1$ has a nonzero coordinate $i\ge2$ and norm at least $s_i\ge s_2$, and $\pm e_2$ have norm $s_2$.
+\end{proof}
+
+\begin{lemma}[Hadamard]\label{op:lem:hadamard}
+If a lattice $M$ of rank $r$ with $\det M=s_1\cdots s_r$ contains independent vectors of norms $s_1,\dots,s_r$, then they form an orthogonal basis of $M$.
+\end{lemma}
+
+\begin{proof}
+Their Gram determinant is at most $s_1\cdots s_r$ by Hadamard's inequality and equals $[M:N]^2\det M\ge\det M$, where $N$ is the lattice they span.
+So the index is one and Hadamard's inequality is an equality.
+\end{proof}
+
+\begin{lemma}[Binary plane]\label{op:lem:binary}
+Let $M$ be a lattice, $0<s_1\le s_2$, $b_1\in M$ a shortest nonzero vector of norm $s_1$, and suppose that $M\setminus\Z b_1$ contains no vector of norm below $s_2$ and contains a vector $b_2$ of norm $s_2$.
+No other property of $M$ is assumed.
+\begin{enumerate}
+\item $B=M\cap\operatorname{span}(b_1,b_2)$ equals $\Z b_1+\Z b_2$.
+\item After replacing $b_2$ by $-b_2$ if necessary, $f=\langle b_1,b_2\rangle$ satisfies $0\le f\le s_1/2$.
+\item Write $B[i,j]=s_1i^2+2fij+s_2j^2$ for the norm of $ib_1+jb_2$. Every vector with $\lvert j\rvert\ge2$ has norm at least $4s_2-s_1>s_1+s_2$.
+For $j=\pm1$ the vectors $\pm b_2$, $\pm(b_2-b_1)$, $\pm(b_2+b_1)$ have norms $s_2$, $d=s_1+s_2-2f$ and $s_1+s_2+2f$, and every other vector with $j=\pm1$ has norm at least $2s_1+s_2>s_1+s_2$.
+\item Consequently, if $f=0$ then $B$ is isometric to $\langle s_1,s_2\rangle$. If $f>0$, then through norm $s_1+s_2$ the counts of $B$ and of $\langle s_1,s_2\rangle$ differ exactly by two extra vectors of $B$ at $d\in[s_2,s_1+s_2)$ and four missing vectors of $B$ at $s_1+s_2$. When $d=s_2$ the two extra vectors are tied with $\pm b_2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The vector $b_1$ is primitive in $B$, so $B$ has a basis $b_1,u$. If $\Z b_1+\Z b_2$ had index $k\ge2$ in $B$, the distance of $u$ from $\R b_1$ would be at most half that of $b_2$, hence $u-\ell b_1$ for a suitable integer $\ell$ would have norm at most $s_1/4+s_2/4<s_2$ and lie off $\Z b_1$.
+(2) By hypothesis every vector of $M$ off $\Z b_1$ has norm at least $s_2$; this applies to $b_2-b_1$, also when $s_1=s_2$, so $s_1+s_2-2f\ge s_2$.
+(3) For fixed $j$ the minimum over real $i$ of $B[i,j]$ is $j^2(s_2-f^2/s_1)\ge j^2(s_2-s_1/4)$, which for $\lvert j\rvert\ge2$ is at least $4s_2-s_1>s_1+s_2$.
+For $j=1$ the values at $i=0,-1,1$ are $s_2$, $s_1+s_2-2f$, $s_1+s_2+2f$, and for $\lvert i\rvert\ge2$ they are at least $4s_1-4f+s_2\ge2s_1+s_2$.
+(4) The target plane has, off its line, the norms $s_2$ (twice), $s_1+s_2$ (four times), and otherwise norms above $s_1+s_2$; the lines contribute equally. Compare with (3).
+\end{proof}
+
+\subsection{Rational specialization}\label{op:sec:special}
+
+The finite calculations in ranks four and five use rational weights. A real counterexample is replaced by a rational one once, at the very start, before any vector, plane or orientation is chosen; every later choice is made for the rational lattice.
+
+\begin{proposition}[Rational specialization]\label{op:prop:special}
+Let $L$ have the same norms with multiplicities as $R=\langle s_1,\dots,s_n\rangle$ with real $s_i$, and suppose $L$ is not isometric to $R$.
+Then there are a lattice $L'$ with rational Gram matrix and a rectangular lattice $R'=\langle s_1',\dots,s_n'\rangle$ with rational $s_i'$ such that $L'$ and $R'$ have the same norms with multiplicities and are not isometric.
+Moreover $s_i'=s_j'$ whenever $s_i=s_j$, and $s_i'<s_j'$ whenever $s_i<s_j$.
+\end{proposition}
+
+\begin{proof}
+Fix a basis of $L$ with Gram matrix $G$, and let $\omega_1,\dots,\omega_r$ be a basis over $\Q$ of the $\Q$-span of the entries of $G$ and the numbers $s_i$.
+Write $G=\sum_k\omega_kM_k$ and $\operatorname{diag}(s_1,\dots,s_n)=\sum_k\omega_kD_k$ with rational symmetric $M_k$ and rational diagonal $D_k$, and for $\lambda\in\R^r$ put $G(\lambda)=\sum_k\lambda_kM_k$ and $D(\lambda)=\sum_k\lambda_kD_k$, so that $G(\omega)=G$.
+
+\emph{Norm matches persist.}
+Each norm occurs finitely often in both lattices, so there is a bijection $\varphi$ of $\Z^n$ with $v^{\mathsf T}Gv=\varphi(v)^{\mathsf T}D(\omega)\varphi(v)$ for every $v$.
+The numbers $v^{\mathsf T}M_kv$ and $\varphi(v)^{\mathsf T}D_k\varphi(v)$ are rational and the $\omega_k$ are linearly independent over $\Q$, so $v^{\mathsf T}M_kv=\varphi(v)^{\mathsf T}D_k\varphi(v)$ for every $k$.
+Hence $v^{\mathsf T}G(\lambda)v=\varphi(v)^{\mathsf T}D(\lambda)\varphi(v)$ for all $\lambda$ and all $v$: the one bijection $\varphi$ matches every norm for every $\lambda$ at once, so whenever $G(\lambda)$ and $D(\lambda)$ are positive definite, the two lattices they define have the same norms with multiplicities.
+This holds on a neighbourhood $N_0$ of $\omega$.
+The same argument applied to the diagonal entries shows that $s_i=s_j$ forces $D(\lambda)_{ii}=D(\lambda)_{jj}$ for every $\lambda$; strict inequalities persist on a neighbourhood of $\omega$, so the order of the weights does not change.
+Since the norm lists agree, the Poisson step gives $\det G(\lambda)=\det D(\lambda)$ on $N_0$; hence an integral matrix $U$ with $U^{\mathsf T}G(\lambda)U=D(\lambda)$ has $\det U=\pm1$, and the isometries are exactly such integral matrices.
+
+\emph{No new isometries nearby.}
+Let $N\subseteq N_0$ be a compact neighbourhood of $\omega$, let $c>0$ bound the eigenvalues of $G(\lambda)$ from below and $C$ bound the entries of $D(\lambda)$ from above on $N$.
+If $U\in\mathrm{GL}_n(\Z)$ satisfies $U^{\mathsf T}G(\lambda)U=D(\lambda)$ for some $\lambda\in N$, each column $u$ of $U$ satisfies $c\lvert u\rvert^2\le u^{\mathsf T}G(\lambda)u\le C$, so only a finite set $F$ of matrices $U$ occurs.
+For $U\in F$ the set $Z_U=\{\lambda:U^{\mathsf T}G(\lambda)U=D(\lambda)\}$ is a linear subspace, hence closed.
+Since $L$ is not isometric to $R$, the point $\omega$ lies in no $Z_U$; the finite union of the closed sets $Z_U$ misses $\omega$, so some neighbourhood $N'\subseteq N$ of $\omega$ meets none of them.
+Then for every $\lambda\in N'$ the two lattices defined by $G(\lambda)$ and $D(\lambda)$ have the same norm list, the same ties and order of weights, and are not isometric.
+Any rational $\lambda\in N'$ gives $L'$ and $R'$.
+\end{proof}
+
+\begin{remark}\label{op:rem:special-use}
+The proof gives more than density: every parameter point near $\omega$ is a counterexample, and the bijection $\varphi$ is the same for all of them.
+The argument used for ties shows more generally that every linear relation with rational coefficients among the weights persists.
+The substitution does not preserve nonlinear relations among the weights; those used later are derived again for the specialized lattice.
+After specialization we may rescale by a positive rational number, so that the weights are coprime positive integers or so that $s_1=1$; no reordering is needed.
+With rational weights all norms of $L$ lie in $\frac1q\Z$ for a common denominator $q$ of the weights, and by polarization $2\langle x,y\rangle=\lvert x+y\rvert^2-\lvert x\rvert^2-\lvert y\rvert^2$ lies in $\frac1q\Z$ for all $x,y\in L$.
+In the dual lattice the same argument applies with a common denominator of the reciprocal weights.
+Two places in rank four and rank five need this: the integrality of doubled pairings in the layer equations, and rational roots of the polynomials that pin the weights.
+An irrational pair passing the two short tests of rank four (Example~\ref{op:ex:irrational}) shows that the specialization is not a formality.
+\end{remark}
+
+\section{Ranks one to three}\label{op:sec:small}
+
+\begin{proposition}\label{op:prop:small}
+For $n\le3$, a lattice of rank $n$ with the same norms with multiplicities as $R=\langle s_1,\dots,s_n\rangle$ is isometric to $R$. Ties among the $s_i$ are allowed.
+\end{proposition}
+
+\begin{proof}
+For $n=1$ the lattice is $\Z x$ with $\lvert x\rvert^2$ equal to the smallest norm $s_1$.
+Let $n\in\{2,3\}$, assume the statement in rank $n-1$, and let $L$ be a counterexample of rank $n$.
+By the Poisson step the shortest nonzero vectors of $L^\#$ have norm $1/s_n$; choose one, $w$, and put $S=L\cap w^\perp$.
+By Lemma~\ref{op:lem:primitive}, $S$ has rank $n-1$ and $\det S=\lvert w\rvert^2\det L=s_1\cdots s_{n-1}$.
+By Corollary~\ref{op:cor:minimal}(2) at the weight $s_n$, every vector of $L$ of norm at most $s_n$ lies in $S$.
+Lemma~\ref{op:lem:second} gives a shortest vector $b_1$ of norm $s_1$ and an independent $b_2$ of norm $s_2$; both have norm at most $s_n$, so both lie in $S$.
+
+If $n=2$, the lattice $S$ of rank one contains two independent vectors, which is absurd.
+
+If $n=3$, Lemma~\ref{op:lem:hadamard} applied to $S$ shows that $b_1,b_2$ is an orthogonal basis of $S$, so $S\cong\langle s_1,s_2\rangle$.
+A vector $k_1e_1+k_2e_2+k_3e_3$ of $R$ of norm $s_3$ has $k_3\in\{-1,0,1\}$, and $k_3=\pm1$ forces $k_1=k_2=0$.
+So $R$ has exactly two more vectors of norm $s_3$ than $\langle s_1,s_2\rangle$.
+But every vector of $L$ of norm $s_3$ lies in $S\cong\langle s_1,s_2\rangle$, so $L$ has exactly as many as $\langle s_1,s_2\rangle$, a contradiction.
+\end{proof}
+
+The same two ingredients drive the higher ranks: the pairing rule puts every short vector of $L$ into a lattice of smaller rank, and a comparison of counts in that lattice shows that a required vector is missing.
+
+\section{Rank four}\label{op:sec:four}
+
+Let $L$ be a counterexample of rank four for $R=\langle s_1,s_2,s_3,s_4\rangle$. By Proposition~\ref{op:prop:small} the theorem holds in rank three, so Corollary~\ref{op:cor:minimal} applies to $L$ and to $L^\#$.
+By Proposition~\ref{op:prop:special} we replace $(L,R)$ by a counterexample with rational weights before choosing anything, and keep the notation.
+Rationality is not used until Subsection~\ref{op:sec:four-tests}.
+
+\subsection{The two triangles}\label{op:sec:four-triangles}
+
+Let $w$ be a shortest nonzero vector of $L^\#$, of norm $1/s_4$, and $S=L\cap w^\perp$. By Lemma~\ref{op:lem:primitive}, $S$ has rank three and $\det S=s_1s_2s_3$, and by Corollary~\ref{op:cor:minimal}(2) at the weight $s_4$, every vector of $L$ of norm at most $s_4$ lies in $S$.
+Take $b_1,b_2$ as in Lemma~\ref{op:lem:second} and let $B=\Z b_1+\Z b_2$, $f=\langle b_1,b_2\rangle\in[0,s_1/2]$ as in Lemma~\ref{op:lem:binary}.
+Then $B\subseteq S$, and $B$ is saturated in $L$, hence in $S$.
+
+\begin{lemma}\label{op:lem:four-triangle}
+$f>0$, $s_1+s_2-2f=s_3$, $s_3<s_1+s_2$ and $s_3<s_4$.
+In words: $b_1$, $b_2$, $b_2-b_1$ have norms $s_1,s_2,s_3$, and these three norms satisfy the strict triangle inequality $s_3<s_1+s_2$.
+\end{lemma}
+
+\begin{proof}
+Suppose $f=0$. Then $B\cong\langle s_1,s_2\rangle$, while $R$ has at least two more vectors of norm $s_3$ than $\langle s_1,s_2\rangle$, namely $\pm e_3$.
+So $L$ has a vector $b_3$ of norm $s_3$ outside $\operatorname{span}B$; it lies in $S$, and Lemma~\ref{op:lem:hadamard} makes $b_1,b_2,b_3$ an orthogonal basis of $S$.
+A vector of $R$ of norm $s_4$ with nonzero last coordinate is $\pm e_4$, so $R$ has exactly two more vectors of norm $s_4$ than $\langle s_1,s_2,s_3\rangle\cong S$, whereas all vectors of $L$ of norm $s_4$ lie in $S$. This is impossible, so $f>0$.
+
+Now $\det B=s_1s_2-f^2<s_1s_2$, so by Lemma~\ref{op:lem:projection}(3) every vector of $S\setminus B$ has norm at least $\det S/\det B>s_3$.
+Hence every vector of $L$ of norm at most $s_3$ lies in $B$.
+A vector of $R$ with a nonzero third or fourth coordinate has norm at least $s_3$, so below $s_3$ the counts of $R$ are those of $\langle s_1,s_2\rangle$, and at $s_3$ the target has two more vectors if $s_3<s_4$ and four more if $s_3=s_4$.
+By Lemma~\ref{op:lem:binary}(4) the counts of $B$ first differ from those of $\langle s_1,s_2\rangle$ by two extra vectors at $d=s_1+s_2-2f$, and the next difference is at $s_1+s_2>d$.
+If $d<s_3$, the lattice $L$ would have two more vectors of norm $d$ than $R$. If $d>s_3$, it would have the same number of vectors of norm $s_3$ as $\langle s_1,s_2\rangle$, fewer than $R$.
+Hence $d=s_3$, and the excess of two is all that $B$ supplies at $s_3$, so $s_3<s_4$. Finally $s_3=d<s_1+s_2$ because $f>0$.
+\end{proof}
+
+The same argument applies to $L^\#$ and $R^\#=\langle 1/s_4,1/s_3,1/s_2,1/s_1\rangle$.
+It gives a shortest vector $c_1$ of $L^\#$ (norm $1/s_4$), a vector $c_2$ of norm $1/s_3$, the saturated plane lattice $C=\Z c_1+\Z c_2$ of $L^\#$ with $f^\#=\langle c_1,c_2\rangle>0$, and
+\begin{equation}\label{op:eq:dual-triangle}
+\frac1{s_2}=\frac1{s_3}+\frac1{s_4}-2f^\#<\frac1{s_3}+\frac1{s_4},\qquad s_1<s_2 .
+\end{equation}
+
+\subsection{Determinant comparison}\label{op:sec:four-det}
+
+For positive $x,y,z$ write
+\[
+ H(x,y,z)=xy-\tfrac14(x+y-z)^2,\qquad 4H(x,y,z)=2(xy+yz+zx)-x^2-y^2-z^2 ,
+\]
+a symmetric polynomial in $x,y,z$. When $u,v$ form a basis of a plane lattice with norms $x,y$ and $\lvert v-u\rvert^2=z$, this is its determinant.
+Thus $\det B=H(s_1,s_2,s_3)$ and $\det C=H(1/s_4,1/s_3,1/s_2)$.
+
+\begin{lemma}\label{op:lem:four-det}
+$s_1s_4=s_2s_3$.
+\end{lemma}
+
+\begin{proof}
+The vectors $b_1,b_2$ have norm at most $s_3$ and $c_1,c_2$ have norm at most $1/s_3$, so the two planes are orthogonal by Corollary~\ref{op:cor:minimal}(2) at the weight $s_3$; in rank four, $\operatorname{span}C=(\operatorname{span}B)^\perp$.
+By Lemma~\ref{op:lem:projection}(2) the projection of $L$ along $\operatorname{span}B$ has dual $L^\#\cap\operatorname{span}C=C$, because $C$ is saturated in $L^\#$.
+Lemma~\ref{op:lem:projection}(1) gives $\det L=\det B/\det C$, that is, $H(s_1,s_2,s_3)=P\,H(1/s_2,1/s_3,1/s_4)$ with $P=s_1s_2s_3s_4$.
+Both sides of
+\[
+ 4s_2s_3s_4\bigl(H(s_1,s_2,s_3)-P\,H(1/s_2,1/s_3,1/s_4)\bigr)=(s_1s_4-s_2s_3)\bigl((s_3-s_2)^2s_4-s_1s_2s_3\bigr)
+\]
+expand to
+\begin{multline*}
+ s_1s_3^2s_4^2+s_1s_2^2s_4^2-2s_1s_2s_3s_4^2-s_1^2s_2s_3s_4\\
+ +2s_2^2s_3^2s_4-s_2^3s_3s_4-s_2s_3^3s_4+s_1s_2^2s_3^2 .
+\end{multline*}
+The second factor is negative: $0\le s_3-s_2<s_1$ by Lemma~\ref{op:lem:four-triangle}, and $(s_3-s_2)s_4<s_2s_3$ is the inequality in \eqref{op:eq:dual-triangle}, so $(s_3-s_2)^2s_4<s_1s_2s_3$.
+Hence the first factor vanishes.
+\end{proof}
+
+\begin{corollary}[The shape]\label{op:cor:four-shape}
+After scaling, $(s_1,s_2,s_3,s_4)=(1,a,b,ab)$ with
+\[
+ 1<a\le b<a+1,\qquad 2f=1+a-b,\qquad 2f^\#=\frac{1+a-b}{ab}.
+\]
+\end{corollary}
+
+\begin{proof}
+Scale so that $s_1=1$ and put $a=s_2$, $b=s_3$; then $s_4=ab$ by Lemma~\ref{op:lem:four-det}. The inequalities are $s_1<s_2\le s_3<s_1+s_2$; the condition $s_3<s_4$ holds since $a>1$, and the inequality in \eqref{op:eq:dual-triangle} reads $1/a<1/b+1/(ab)$, again $b<a+1$. The pairings follow from the two triangles.
+\end{proof}
+
+\subsection{Two test vectors}\label{op:sec:four-tests}
+
+From now on $a$ and $b$ are rational; this is where the specialization is used.
+The vectors $b_1+b_2$ and $b_2-2b_1$ of $B$ have norms
+\[
+ n_1=1+a+2f=2+2a-b,\qquad n_2=4+a-4f=2-a+2b .
+\]
+Both lie off $\Z b_1$, so by Lemma~\ref{op:lem:second} the target has vectors $ue_1+ve_2+we_3+ze_4$ off $\Z e_1$ with these norms:
+\begin{equation}\label{op:eq:rep}
+ n=u^2+av^2+bw^2+abz^2,\qquad (v,w,z)\ne(0,0,0),
+\end{equation}
+where we may take $u,v,w,z\ge0$. We call $(u,v,w,z)$ the \emph{pattern} of the representation.
+
+\begin{lemma}[Budget]\label{op:lem:budget}
+A representation of $n_1$ has $u^2+v^2+w^2+z^2\le2$, and a representation of $n_2$ has $u^2+v^2+w^2+z^2\le4$. There are $9$ and $17$ such patterns.
+\end{lemma}
+
+\begin{proof}
+For $(v,w,z)\ne0$,
+\[
+ u^2+av^2+bw^2+abz^2-(u^2+v^2+w^2+z^2+a-1)=(a-1)(v^2+w^2+z^2-1)+(b-a)w^2+a(b-1)z^2\ge0 .
+\]
+Since $n_1\le a+2$ and $n_2<a+4$, the square sum is at most $3$ for $n_1$ and at most $4$ for $n_2$.
+Square sum $3$ for $n_1$ needs equality everywhere: $b=a$, $z=0$ and $v^2+w^2=1$, hence $u^2=2$, which is impossible.
+The patterns with $(v,w,z)\ne0$ and square sum at most $2$ (respectively $4$) number $9$ (respectively $17$).
+\end{proof}
+
+For a pattern of $n_1$, \eqref{op:eq:rep} reads $p+qa+(r+sa)b=0$ with $(p,q,r,s)=(2,2,-1,0)-(u^2,v^2,w^2,z^2)$; here $r+sa=-1-w^2-az^2<0$, so $b=-(p+qa)/(r+sa)$.
+For a pattern of $n_2$ it reads $i+ja+(k+la)b=0$ with $(i,j,k,l)=(2,-1,2,0)-(u^2,v^2,w^2,z^2)$.
+Eliminating $b$ gives
+\begin{equation}\label{op:eq:cross}
+ (p+qa)(k+la)-(i+ja)(r+sa)=0 ,
+\end{equation}
+a polynomial of degree at most two in $a$ for each of the $9\cdot17=153$ pairs of patterns.
+
+\begin{lemma}[Nine shapes]\label{op:lem:nine}
+None of the $153$ polynomials \eqref{op:eq:cross} vanishes identically; $113$ have degree two, $24$ degree one and $16$ are nonzero constants.
+The rational roots $a>1$ with $b=-(p+qa)/(r+sa)$ satisfying $a\le b<a+1$ come from $15$ pairs of patterns and give the following $11$ rows and $9$ distinct shapes $(a,b)$.
+\begin{center}
+\begin{tabular}{lll}\toprule
+pattern of $n_1$ & $b$ & $a$\\\midrule
+$(0,0,0,1)$ & $2$ & $6/5,\ 5/4,\ 4/3,\ 3/2,\ 5/3,\ 2$\\
+$(0,1,1,0)$ & $1+a/2$ & $4/3,\ 2$\\
+$(1,0,1,0)$ & $a+1/2$ & $3/2,\ 2,\ 5/2$\\\bottomrule
+\end{tabular}
+\end{center}
+The shapes $(3/2,2)$ and $(2,2)$ occur twice. When $k+la=0$ at an admissible root (the pattern $(0,0,0,1)$ of $n_2$ at $a=2$, where $n_2=2b=ab$ for every $b$), the second equation holds identically and $b$ is determined by the first, so no solution is lost.
+\end{lemma}
+
+\begin{proof}
+A finite computation with exact rational arithmetic: the program lists the patterns, forms \eqref{op:eq:cross}, tests it for the zero polynomial, takes the rational roots from the integer discriminant, and checks $a>1$, $a\le b<a+1$ and both representations at each root. Appendix~\ref{op:app:nine} gives the same result in a form that can be checked by hand.
+\end{proof}
+
+\begin{example}[An irrational pair passing both tests]\label{op:ex:irrational}
+Take $a=b=\sqrt2$. Then $1<a\le b<a+1$ and $n_1=n_2=2+\sqrt2=b+ab$, with the pattern $(0,0,1,1)$ for both.
+These tests alone therefore allow irrational weights.
+For $a=b=\sqrt2$ the weights $(1,\sqrt2,\sqrt2,2)$ satisfy the rational linear relations $s_2=s_3$ and $s_4=2s_1$. These persist under Proposition~\ref{op:prop:special}, so after scaling the specialized weights are $(1,r,r,2)$ with rational $r$; the nonlinear relation $s_1s_4=s_2s_3$ is not preserved by the substitution, but Lemma~\ref{op:lem:four-det} applies to the specialized counterexample and would give $r^2=2$, which is impossible.
+\end{example}
+
+\subsection{The missing layer}\label{op:sec:four-layer}
+
+Fix one of the nine shapes and put
+\[
+ d=\det B=a-f^2,\qquad t=\frac{\det S}{\det B}=\frac{ab}{d},\qquad m=\min(ab,\,1+a).
+\]
+Since $f>0$ we have $d<a$ and $t>b$; also $m\le 1+a<2a\le 2b<4t$.
+
+\begin{lemma}\label{op:lem:four-need}
+$L$ has vectors of norm $m$ outside $B$. They lie in $S$, at squared height $t$ over $\operatorname{span}B$, so $t\le m$. The number of them is the target's count at $m$ minus that of $B$: $2$ for $(a,b)=(4/3,5/3)$, where $m=ab<1+a$; $8$ for $(2,2)$, where $m=1+a=1+b$; and $4$ for the other seven shapes, where $m=1+a<ab$ and $a<b$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{op:lem:binary}(3) the vectors of $B$ off $\Z b_1$ of norm at most $1+a$ are $\pm b_2$ and $\pm(b_2-b_1)$, of norms $a$ and $b$, both below $m$; the next ones are $\pm(b_1+b_2)$ of norm $n_1>1+a$, $\pm(b_2-2b_1)$ of norm $n_2\ge 2+a$, and vectors with $\lvert j\rvert\ge2$, of norm at least $4a-1>1+a$.
+So $B$ has at $m$ only the multiples of $b_1$, as many as the target has on $\Z e_1$, while the target has in addition $\pm e_4$ if $m=ab$, $\pm e_1\pm e_2$ if $m=1+a$, and $\pm e_1\pm e_3$ if $m=1+a=1+b$.
+The vectors have norm $m\le ab=s_4$, so they lie in $S$; by Lemma~\ref{op:lem:projection}(3) the layers of $S$ over $B$ lie at squared heights $k^2t$, and $4t>m$ leaves $k=\pm1$.
+\end{proof}
+
+Let $q$ be the least common denominator of $a$, $b$ and $ab$, so that all norms lie in $\frac1q\Z$.
+For a vector $v$ of norm $m$ in the layer $k=1$, the doubled pairings scaled by $q$,
+\[
+ X=2q\langle v,b_1\rangle,\qquad Y=2q\langle v,b_2\rangle ,
+\]
+are integers by polarization. The projection of $v$ to $\operatorname{span}B$ has norm $(aX^2-2fXY+Y^2)/(4q^2d)$, and it equals $m-t$. Hence
+\begin{equation}\label{op:eq:layer4}
+ aX^2-2fXY+Y^2=dX^2+(Y-fX)^2=H_0,\qquad H_0=4q^2(md-ab),
+\end{equation}
+and $\lvert X\rvert\le\lfloor\sqrt{H_0/d}\rfloor$.
+Multiplying by the least common denominator $\delta$ of $a$, $2f$ and $H_0$ gives an equation $AX^2-EXY+CY^2=N$ with coprime integers $A,E,C$; it is listed with its multiplier $\delta$.
+
+\begin{center}
+\begin{tabular}{llrlllrlll}\toprule
+$a$ & $b$ & $q$ & $t$ & $m$ & $H_0$ & $\lvert X\rvert\le$ & integer equation & $\delta$ & solutions\\\midrule
+$6/5$ & $2$ & $5$ & $240/119$ & $11/5$ & $109/5$ & $4$ & $6X^2-XY+5Y^2=109$ & $5$ & none\\
+$5/4$ & $2$ & $4$ & $160/79$ & $9/4$ & $71/4$ & $3$ & $5X^2-XY+4Y^2=71$ & $4$ & none\\
+$4/3$ & $5/3$ & $9$ & $20/11$ & $20/9$ & $160$ & $11$ & $4X^2-2XY+3Y^2=480$ & $3$ & none\\
+$4/3$ & $2$ & $3$ & $96/47$ & $7/3$ & $41/3$ & $3$ & $4X^2-XY+3Y^2=41$ & $3$ & none\\
+$3/2$ & $2$ & $2$ & $48/23$ & $5/2$ & $19/2$ & $2$ & $3X^2-XY+2Y^2=19$ & $2$ & none\\
+$5/3$ & $2$ & $3$ & $15/7$ & $8/3$ & $88/3$ & $4$ & $5X^2-2XY+3Y^2=88$ & $3$ & none\\
+$2$ & $2$ & $1$ & $16/7$ & $3$ & $5$ & $1$ & $2X^2-XY+Y^2=5$ & $1$ & none\\
+$2$ & $5/2$ & $2$ & $80/31$ & $3$ & $13$ & $2$ & $4X^2-XY+2Y^2=26$ & $2$ & none\\
+$5/2$ & $3$ & $2$ & $40/13$ & $7/2$ & $33/2$ & $2$ & $5X^2-XY+2Y^2=33$ & $2$ & $\pm(1,4)$\\\bottomrule
+\end{tabular}
+\end{center}
+
+In every row $t\le m$, so the height alone does not exclude the shape. In the first eight rows there is no integer solution, so the required vectors of Lemma~\ref{op:lem:four-need} do not exist.
+Each of these eight also fails a single congruence. Write $\Delta=4AC-E^2$ and reduce $(2AX-EY)^2+\Delta Y^2=4AN$ modulo a prime $\ell$ dividing $\Delta$: then $(2AX-EY)^2\equiv4AN$, and $4AN$ is a quadratic nonresidue modulo $\ell$.
+\begin{center}
+\begin{tabular}{llllll}\toprule
+$a$ & $b$ & $(A,E,C,N)$ & $\Delta$ & $\ell$ & $4AN\bmod\ell$\\\midrule
+$6/5$ & $2$ & $(6,1,5,109)$ & $119$ & $7$ & $5$\\
+$5/4$ & $2$ & $(5,1,4,71)$ & $79$ & $79$ & $77$\\
+$4/3$ & $5/3$ & $(4,2,3,480)$ & $44$ & $11$ & $2$\\
+$4/3$ & $2$ & $(4,1,3,41)$ & $47$ & $47$ & $45$\\
+$3/2$ & $2$ & $(3,1,2,19)$ & $23$ & $23$ & $21$\\
+$5/3$ & $2$ & $(5,2,3,88)$ & $56$ & $7$ & $3$\\
+$2$ & $2$ & $(2,1,1,5)$ & $7$ & $7$ & $5$\\
+$2$ & $5/2$ & $(4,1,2,26)$ & $31$ & $31$ & $13$\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{lemma}[The last shape]\label{op:lem:last4}
+The shape $(a,b)=(5/2,3)$ is impossible.
+\end{lemma}
+
+\begin{proof}
+Here $f=1/4$, $d=39/16$, $t=40/13$, $m=7/2<ab$, $q=2$, and Lemma~\ref{op:lem:four-need} requires four vectors of norm $7/2$ outside $B$.
+Multiplying $5X^2-XY+2Y^2=33$ by $8$ gives $(4Y-X)^2+39X^2=264$, so $\lvert X\rvert\le2$; the values $264$, $225$, $108$ of $(4Y-X)^2$ at $\lvert X\rvert=0,1,2$ leave $4Y-X=\pm15$ with $X=\pm1$, and integrality of $Y$ leaves $(X,Y)=\pm(1,4)$.
+Within one layer a vector is determined by $X$ and $Y$, since its component orthogonal to $\operatorname{span}B$ is fixed.
+If the layer $k=1$ contained vectors with $(X,Y)=(1,4)$ and $(-1,-4)$, their projections to $\operatorname{span}B$ would be opposite, and their difference, a vector of $B$, would have norm $4(m-t)=22/13\notin\frac12\Z$.
+So the layer $k=1$ contains at most one vector of norm $m$, the layer $k=-1$ its negative, and $L$ has at most two vectors of norm $m$ outside $B$, not four.
+\end{proof}
+
+\begin{remark}\label{op:rem:four-integrality}
+In fact the obstruction for the first eight rows rules out any rank-three extension $S$ with $B$ saturated,
+$\det S=ab$ and all norms in $\frac1q\Z$. To see this, take a third basis vector of arbitrary norm $n$.
+The right side $N$ of the integral binary equation changes by
+\[
+ 4\delta q^2d(n-m)=(q/\delta)\Delta\cdot q(n-m),\qquad \Delta=4\delta^2d.
+\]
+Here $\delta\mid q$, since $qa,2qf,qm$ and $4q^2d$ are integral and so is $qH_0$.
+The change vanishes modulo every prime used in the table.
+
+For $(a,b)=(5/2,3)$ changing the third vector by an element of $B$ translates $(X,Y)$ by the columns of
+$\left(\begin{smallmatrix}4&1\\1&10\end{smallmatrix}\right)$. This matrix has determinant $39$, and
+$r=4Y-X\bmod39$ is surjective and kills both columns. It labels the classes exactly. Now
+$q n=(5X^2-XY+2Y^2+240)/39$ is integral precisely when $r^2\equiv30\pmod{39}$, or $r\equiv\pm15$ by
+reduction modulo $3$ and $13$. Both classes occur. Use $(X,Y)=\pm(1,4)$ and give the third vector a component
+of length $\sqrt{40/13}$ perpendicular to $B$. This gives norm $m$, determinant $ab$ and all norms in
+$\frac12\Z$. Each extension has exactly two vectors of norm $m$ outside $B$ by the last-shape argument.
+
+\end{remark}
+
+\begin{theorem}\label{op:thm:four}
+One-sided rectangular rigidity holds in rank four.
+\end{theorem}
+
+\begin{proof}
+A counterexample would give one of the nine shapes of Lemma~\ref{op:lem:nine}; the first eight are excluded by the table, and the last by Lemma~\ref{op:lem:last4}.
+\end{proof}
+
+\section{Rank five: two short planes}\label{op:sec:five}
+
+Let $L$ be a counterexample of rank five. By Theorem~\ref{op:thm:four} the theorem holds in rank four, so Corollary~\ref{op:cor:minimal} applies to $L$ and to $L^\#$.
+By Proposition~\ref{op:prop:special} we first replace $(L,R)$ by a counterexample with rational weights, and write them as
+\[
+ x\le a\le b\le c\le d ,\qquad R=\langle x,a,b,c,d\rangle,\qquad R^\#=\langle 1/d,1/c,1/b,1/a,1/x\rangle .
+\]
+All choices below are made for this rational lattice, and no strict inequality between weights is assumed until it has been proved.
+Doubled pairings are twice the actual dot products.
+In this section $e_1,e_2$ denote vectors of $L$. For the coordinate vectors of $R$ we use $f_1,\ldots,f_5$ in weight order, and $s_i$ denotes the weight in position $i$.
+
+\subsection{The planes and their determinants}\label{op:sec:five-planes}
+
+Lemmas~\ref{op:lem:second} and~\ref{op:lem:binary} applied to $L$ give a shortest vector $e_1$ of norm $x$ and a vector $e_2$ of norm $a$ such that $B=\Z e_1+\Z e_2$ is saturated in $L$ and $h=2\langle e_1,e_2\rangle\in[0,x]$.
+Applied to $L^\#$ they give a shortest vector $y_1$ of norm $1/d$ and a vector $y_2$ of norm $1/c$ such that $C=\Z y_1+\Z y_2$ is saturated in $L^\#$ and $g=2\langle y_1,y_2\rangle\in[0,1/d]$.
+Put
+\[
+ \beta=1-\frac{h^2}{4xa},\qquad \gamma=1-\frac{cd\,g^2}{4},\qquad \frac34\le\beta\le1,\quad \frac34\le\gamma\le1,
+\]
+so that $\det B=xa\beta$ and $\det C=\gamma/(cd)$; the bounds hold because $h\le x\le a$ and $g\le1/d\le1/c$.
+The vectors $e_1,e_2$ have norm at most $a$ and $y_1,y_2$ have norm at most $1/c\le1/a$, so by Corollary~\ref{op:cor:minimal}(2) at the weight $a$ the planes $\operatorname{span}B$ and $\operatorname{span}C$ are orthogonal.
+Let
+\[
+ S=L\cap(\operatorname{span}C)^\perp,\qquad U=L^\#\cap(\operatorname{span}B)^\perp ,
+\]
+saturated lattices of rank three with $B\subseteq S$ and $C\subseteq U$.
+Indeed, each intersection is the common kernel of two independent integral functionals, given by pairing with a basis of the opposite plane lattice.
+
+\begin{lemma}[Reciprocal heights]\label{op:lem:heights}
+$\det S=xab\gamma$ and $\det U=\beta/(bcd)$.
+The vectors of $S\setminus B$ have norm at least $T=b\gamma/\beta$, the first squared layer height of $S$ over $B$, and the vectors of $U\setminus C$ have norm at least $1/T$, the first squared layer height of $U$ over $C$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{op:lem:projection}(2) the projection of $L$ to $\operatorname{span}C$ has dual $L^\#\cap\operatorname{span}C=C$, since $C$ is saturated; part (1) of that lemma gives $\det L=\det S/\det C$, so $\det S=xabcd\cdot\gamma/(cd)$.
+In the same way $\det L^\#=\det U/\det B$, so $\det U=xa\beta/(xabcd)$.
+Now apply Lemma~\ref{op:lem:projection}(3) to $B\subseteq S$ and to $C\subseteq U$: the first heights are $\det S/\det B=b\gamma/\beta$ and $\det U/\det C=\beta/(b\gamma)$.
+\end{proof}
+
+\subsection{Choice of orientation}\label{op:sec:five-orient}
+
+\begin{lemma}[Orientation]\label{op:lem:orient}
+One of the following holds.
+\begin{enumerate}
+\item Every vector of $L$ of norm at most $b$ lies in $B$, and $T\ge b$.
+\item Every vector of $L^\#$ of norm at most $1/b$ lies in $C$, and $1/T\ge1/b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $V_1$ be the span of the vectors of $L$ of norm at most $b$ and $V_2$ the span of the vectors of $L^\#$ of norm at most $1/b$.
+They contain $\operatorname{span}B$ and $\operatorname{span}C$, and they are orthogonal by Corollary~\ref{op:cor:minimal}(2) at the weight $b$.
+So $\dim V_1+\dim V_2\le5$, and $V_1=\operatorname{span}B$ or $V_2=\operatorname{span}C$; since $B$ and $C$ are saturated, this means that the short vectors of that side lie in its plane lattice.
+If $V_1=\operatorname{span}B$ and $V_2\ne\operatorname{span}C$, a vector $z\in L^\#$ of norm at most $1/b$ outside $\operatorname{span}C$ is orthogonal to $V_1\supseteq\operatorname{span}B$, hence lies in $U\setminus C$, and Lemma~\ref{op:lem:heights} gives $1/T\le\lvert z\rvert^2\le1/b$; this is (1).
+The case $V_2=\operatorname{span}C$, $V_1\ne\operatorname{span}B$ gives (2) in the same way.
+If both equalities hold, (1) holds when $T\ge b$ and (2) when $T\le b$.
+\end{proof}
+
+In case (2) we exchange the roles of $L$ and $L^\#$: the dual weights $(1/d,1/c,1/b,1/a,1/x)$, after scaling to the form of the theorem, again have the middle weight in the third place, the plane $C$ plays the part of $B$, and $1/T$ that of $T$.
+\emph{From now on we assume case (1):} every vector of $L$ of norm at most $b$ lies in $B$, and $T\ge b$.
+The choice is made before any strict inequality between weights is imposed.
+It does not transfer to the dual side: $L^\#$ may have vectors of norm at most $1/b$ outside $C$, and the dual argument of Subsection~\ref{op:sec:five-dual} must allow for them.
+
+\subsection{The primal triangle}\label{op:sec:five-triangle}
+
+\begin{lemma}\label{op:lem:five-triangle}
+$h=x+a-b>0$ and $b<c$. In particular $a\le b<x+a$, and $h\le x$ with equality exactly when $a=b$.
+\end{lemma}
+
+\begin{proof}
+By case (1) every vector of $L$ of norm at most $b$ lies in $B$.
+A vector of $R$ with a nonzero coordinate among the last three has norm at least $b$; so below $b$ the target has the counts of $\langle x,a\rangle$, and at $b$ it has $2+2[c=b]+2[d=b]$ more.
+If $h=0$, then $B\cong\langle x,a\rangle$ supplies none of these. If $h>0$, Lemma~\ref{op:lem:binary}(4) (with $f=h/2$) shows that $B$ first exceeds $\langle x,a\rangle$ by two vectors at $x+a-h$, and next differs from it at $x+a$.
+Matching below $b$ forces $x+a-h\ge b$, the required excess at $b$ forces $x+a-h=b$, and since only two vectors are supplied there, $c>b$.
+\end{proof}
+
+The ties $x=a$, $a=b$ (so $h=x$) and $c=d$ remain possible; the first of the three terminal rows of the scalar comparison has $a=b$.
+
+\subsection{The third primal vector}\label{op:sec:five-third}
+
+Put $m=\min(c,\,x+a)$.
+
+\begin{lemma}\label{op:lem:five-third}
+\begin{enumerate}
+\item Every vector of $L$ of norm at most $c$ lies in $S$. Hence $S$ has the counts of $R$ through $c$, inclusive: those of $\langle x,a,b\rangle$, together with $\pm f_4$ at $c$ and also $\pm f_5$ when $d=c$.
+\item $L$ has no vector of norm below $m$ outside $B$, and it has exactly
+\[
+ (2+2[c=d])\,[m=c]+(4+4[a=b]+4[x=b])\,[m=x+a]
+\]
+vectors of norm $m$ outside $B$; here $[\cdot]$ is $1$ or $0$, and $[x=b]$ means $x=a=b$.
+\item If $v$ is one of them, then $S=B+\Z v$, $b\le T\le m$, and with $p=2\langle v,e_1\rangle$, $q=2\langle v,e_2\rangle$ we may assume
+\[
+ 0\le p\le x,\qquad -a\le q\le a,\qquad q\ge0\ \text{if}\ p=0 .
+\]
+\item The Gram matrix of $e_1,e_2,v$ gives the determinant formula
+\begin{equation}\label{op:eq:one}
+ D=(4xa-h^2)\,m-ap^2-xq^2+hpq=4\det S=xab\,(4-cd\,g^2).
+\end{equation}
+\item For all integers $i,j$: $F(i,j)+ip+jq\ge0$, where $F(i,j)=xi^2+hij+aj^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The vectors $y_1,y_2$ have norm at most $1/c$; apply Corollary~\ref{op:cor:minimal}(2) at the weight $c$.
+(2) Below $c$ the target has the counts of $\langle x,a,b\rangle$. By Lemmas~\ref{op:lem:binary} and~\ref{op:lem:five-triangle}, through norm $x+a$ the lattice $B$ has the vectors of $\langle x,a\rangle$ below $x+a$, with $\pm(e_2-e_1)$ of norm $b$ in place of $\pm f_3$; at $x+a$ it has only multiples of $e_1$, its next vectors $\pm(e_2+e_1)$, $\pm(e_2-2e_1)$ and those with $\lvert j\rvert\ge2$ having norms $x+a+h$, at least $2x+a$, and at least $4a-x$.
+In $\langle x,a,b\rangle$ the vectors with a nonzero third coordinate other than $\pm f_3$ have norm at least $x+b\ge x+a$; those of norm exactly $x+a$ are $\pm f_1\pm f_3$ when $a=b$ and $\pm f_2\pm f_3$ when $x=a=b$.
+So $B$ and the target agree below $m$, and at $m$ the target has the stated surplus: $\pm f_4$ (and $\pm f_5$ if $d=c$) when $m=c$, and when $m=x+a$ the vectors $\pm f_i\pm f_j$, $i<j\le3$, with $s_i+s_j=x+a$, namely $\pm f_1\pm f_2$, together with $\pm f_1\pm f_3$ if $a=b$ and $\pm f_2\pm f_3$ if $x=a=b$. Since $L$ has the counts of $R$ and contains $B$, the claim follows.
+(3) By (1) $v\in S$. By Lemma~\ref{op:lem:heights} the layer $k$ of $S$ over $B$ has norms at least $k^2T\ge k^2b$, and $m\le x+a\le2b<4T$, so $v$ lies in the layer $\pm1$ and generates $S$ over $B$; also $T\le\lvert v\rvert^2=m$.
+Replacing $v$ by $-v$ gives $p\ge0$. The vectors $v\pm e_1$ and $v\pm e_2$ lie outside $B$, so by (2) their norms $m+x\pm p$ and $m+a\pm q$ are at least $m$. If $p=0$, the replacement $v\mapsto-v$ keeps $p=0$ and changes the sign of $q$.
+(4) The Gram matrix is $\begin{pmatrix}x&h/2&p/2\\h/2&a&q/2\\p/2&q/2&m\end{pmatrix}$; four times its determinant is $D$, and $4\det S=4xab\gamma$ by Lemma~\ref{op:lem:heights}.
+(5) $v+ie_1+je_2$ lies outside $B$ and has norm $m+F(i,j)+ip+jq$.
+\end{proof}
+
+There is no reflection of $e_2$ to exploit, because $h>0$. When $p=0$ and $q=0$ both signs agree.
+
+\subsection{The options for the dual pairing}\label{op:sec:five-g}
+
+\begin{lemma}\label{op:lem:five-g}
+Either $g=0$, or $g=1/c+1/d-1/z$ for some $z\in\{x,a,b\}$. In both cases $g<1/d$.
+\end{lemma}
+
+\begin{proof}
+Suppose $g>0$. Then $y_2-y_1$ has norm $1/c+1/d-g\in[1/c,\,1/c+1/d)$ and lies off $\Z y_1$.
+By Lemma~\ref{op:lem:second} for $L^\#$, the counts of $L^\#$ and $R^\#$ off the lines $\Z y_1$ and $\Z e_{1/d}$ agree; here $e_{1/d}$ denotes the axis of $R^\#$ of norm $1/d$.
+A vector of $R^\#$ off that line with norm below $1/c+1/d$ is a single unit $\pm e$ on one of the axes of norms $1/c,1/b,1/a,1/x$: two nonzero coordinates, or a coordinate $\pm2$, cost at least $1/c+1/d$.
+If $g=1/d$, then $L^\#$ would have the four vectors $\pm y_2$, $\pm(y_2-y_1)$ of norm $1/c$ off its line, while $R^\#$ has only $\pm e_{1/c}$ there, because $b<c$.
+So $g<1/d$, the norm of $y_2-y_1$ lies strictly between $1/c$ and $1/c+1/d$, and it must be $1/z$ for some $z\in\{x,a,b\}$.
+\end{proof}
+
+With $A=4xab-D$, the formula \eqref{op:eq:one} reads $A=xab\,cd\,g^2$. So $g=0$ exactly when $A=0$, and for $g=1/c+1/d-1/z$ it becomes the polynomial identity $A\,z^2cd=xab\,\bigl((c+d)z-cd\bigr)^2$.
+
+\subsection{The dual third vector}\label{op:sec:five-dual}
+
+Let $\operatorname{mult}(b)$ count occurrences of $b$ in the list $(x,a,b)$ and let $\operatorname{mult}(a)$ count occurrences of $a$ in $(x,a)$. Repeated entries count separately.
+Define
+\[
+ m'=\begin{cases}\min\bigl(1/a,\ 1/c+1/d\bigr)&\text{if }a<b\text{ and }0<g=1/c+1/d-1/b,\\[2pt] 1/b&\text{otherwise.}\end{cases}
+\]
+
+\begin{lemma}\label{op:lem:five-dual}
+\begin{enumerate}
+\item $L^\#$ has no vector of norm below $m'$ outside $C$. The number of its vectors of norm $m'$ outside $C$ is $2\operatorname{mult}(b)-2[g>0\text{ and }g=1/c+1/d-1/b]$ if $m'=1/b$, and $2\operatorname{mult}(a)[m'=1/a]+4[m'=1/c+1/d]$ otherwise; in both cases it is positive.
+\item $m'\le1/a$ and $m'\le2/b$. Every vector of $L^\#$ of norm at most $1/a$ lies in $U$, so $U$ has the counts of $R^\#$ through $1/a$, inclusive.
+\item If $z'$ is a vector of norm $m'$ outside $C$, then $U=C+\Z z'$ and $1/T\le m'$. With $P'=2\langle z',y_1\rangle$, $Q'=2\langle z',y_2\rangle$ we may assume $0\le P'\le1/d$ and $-1/c\le Q'\le1/c$; we may also assume $Q'\ge0$ if $P'=0$, and if $g=0$.
+\item $\bigl(\frac{4}{cd}-g^2\bigr)m'-\frac{P'^2}{c}-\frac{Q'^2}{d}+gP'Q'=4\det U=\frac{4\beta}{bcd}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A vector of $R^\#$ with a nonzero coordinate on the axes of norms $1/b,1/a,1/x$ has norm at least $1/b$, so below $1/b$ the target has the counts of $\langle1/d,1/c\rangle$.
+If $g=0$, then $C\cong\langle1/d,1/c\rangle$.
+If $g>0$, Lemma~\ref{op:lem:binary}(4) and Lemma~\ref{op:lem:five-g} show that $C$ first differs from $\langle1/d,1/c\rangle$ by two extra vectors $\pm(y_2-y_1)$ at $1/z\ge1/b$, and next by four missing vectors at $1/c+1/d=1/z+g>1/b$.
+So below $1/b$ the lattices $C$, $L^\#$ and $R^\#$ have the same counts.
+At $1/b$ the target exceeds $\langle1/d,1/c\rangle$ by $2\operatorname{mult}(b)$ vectors, and $C$ exceeds it by two exactly when $g>0$ and $1/z=1/b$; this gives the count at $m'=1/b$.
+It vanishes only when $\operatorname{mult}(b)=1$, that is $a<b$, and $g=1/c+1/d-1/b$. Then $C$ supplies $\pm e_{1/b}$ by $\pm(y_2-y_1)$; the next vectors of the target beyond those of $\langle1/d,1/c\rangle$ are $\pm e_{1/a}$ (and $\pm e_{1/x}$ if $x=a$) at $1/a$, while vectors involving $e_{1/b}$ and another axis cost at least $1/b+1/d>1/c+1/d$; and $C$ lacks the four vectors $\pm e_{1/d}\pm e_{1/c}$ of norm $1/c+1/d$. By Lemma~\ref{op:lem:binary}(3) its other vectors off $\Z y_1$ lie above $1/c+1/d$: $\pm(y_2+y_1)$ has norm $1/c+1/d+g$ with $g>0$, $\pm(y_2-2y_1)$ has norm $1/c+4/d-2g\ge1/c+2/d$, and the vectors with $\lvert j\rvert\ge2$ have norm at least $4/c-1/d>1/c+1/d$.
+This gives the count at $m'=\min(1/a,1/c+1/d)$.
+(2) In the first case $m'\le1/c+1/d\le2/c<2/b$, and $m'\le1/a$ in both cases. The vectors $e_1,e_2$ have norm at most $a$; apply Corollary~\ref{op:cor:minimal}(2) at the weight $a$.
+(3) By (2), $z'\in U$. By Lemma~\ref{op:lem:heights} the layer $k$ of $U$ over $C$ has norms at least $k^2/T$, and $1/T=\beta/(b\gamma)\ge3/(4b)$, so $4/T\ge3/b>2/b\ge m'$: $z'$ lies in the layer $\pm1$ and $1/T\le m'$. Replacing $z'$ by $-z'$ gives $P'\ge0$; the bounds follow from (1) applied to $z'\pm y_1$ and $z'\pm y_2$. If $P'=0$, the replacement $z'\mapsto-z'$ changes only the sign of $Q'$. If $g=0$, replacing $y_2$ by $-y_2$ keeps $g=0$ and changes only the sign of $Q'$.
+(4) Four times the determinant of the Gram matrix of $y_1,y_2,z'$, as in \eqref{op:eq:one}, and Lemma~\ref{op:lem:heights}.
+\end{proof}
+
+In the scaled dual, with $k=\operatorname{lcm}(x,a,b,c,d)$ for coprime integer weights and dual weights $(k/d,k/c,k/b,k/a,k/x)$, the quantities $H=kg$, $M=km'$, $P=kP'$, $Q=kQ'$ are integers by polarization, and (4) becomes
+\[
+ \Bigl(4\,\frac kd\,\frac kc-H^2\Bigr)M-\frac kc\,P^2-\frac kd\,Q^2+HPQ=\frac{4k^3\beta}{bcd}.
+\]
+In case (2) of Lemma~\ref{op:lem:orient} the same statements hold with the roles of the two sides exchanged.
+
+\subsection{Summary of the data handed to the next sections}\label{op:sec:five-summary}
+
+\begin{center}
+\begin{tabular}{ll}\toprule
+statement & kind\\\midrule
+$h=x+a-b\in(0,x]$, $b<c$ & forced by counts (Lemma~\ref{op:lem:five-triangle})\\
+$g=0$ or $g=1/c+1/d-1/z$, $z\in\{x,a,b\}$; $g<1/d$ & forced by counts (Lemma~\ref{op:lem:five-g})\\
+$T=b\gamma/\beta$ with $b\le T\le m$ & choice of orientation; height of $v$\\
+$m=\min(c,x+a)$ and its surplus & forced by counts (Lemma~\ref{op:lem:five-third})\\
+$0\le p\le x$, $\lvert q\rvert\le a$, $q\ge0$ if $p=0$ & sign choice and minimality\\
+formula \eqref{op:eq:one} & identity\\
+$F(i,j)+ip+jq\ge0$ & necessary, for every finite box of $(i,j)$\\
+$S$ matches the target counts through $c$ & necessary\\
+$m'$ and its surplus; $1/T\le m'$ & forced by counts (Lemma~\ref{op:lem:five-dual})\\
+$0\le P'\le1/d$, $\lvert Q'\rvert\le1/c$, $Q'\ge0$ if $P'=0$ or $g=0$ & sign choices and minimality\\
+four times the dual determinant $4\beta/(bcd)$ & identity\\
+$U$ matches the dual target counts through $1/a$ & necessary\\\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Rank five: from weights to finitely many rays}\label{lf:cover}
+
+Throughout this section, $L$ is a counterexample of rank five with rational weights
+$0<x\le a\le b\le c\le d$, in the orientation of Lemma~\ref{op:lem:orient}. We use only the following consequences
+of Section~\ref{op:sec:five}.
+\begin{itemize}
+\item[(F1)] $h=x+a-b$ satisfies $0<h\le x$, and $b<c$.
+\item[(F2)] $L$ contains the plane lattice $B=\Z e_1+\Z e_2$ with $|e_1|^2=x$, $|e_2|^2=a$ and $2\langle e_1,e_2\rangle=h$.
+\item[(F3)] The least norm of a vector of $L$ outside $B$ is $m=\min(c,x+a)$. A vector $v$ of norm $m$ outside $B$ has
+  doubled pairings $p=2\langle v,e_1\rangle$, $q=2\langle v,e_2\rangle$ with $0\le p\le x$ and $|q|\le a$ after
+  replacing $v$ by $-v$; when $p=0$ we may also assume $q\ge 0$.
+\item[(F4)] The determinant formula \eqref{op:eq:one}, $D=(4xa-h^2)m-ap^2-xq^2+hpq=xab(4-cdg^2)$, holds with
+  one of the dual-plane options of Lemma~\ref{op:lem:five-g}: $g=0$, or $g=1/c+1/d-1/z$ with $z\in\{x,a,b\}$.
+\item[(F5)] $|v+ie_1+je_2|^2\ge m$ for all integers $i,j$.
+\end{itemize}
+The aim is a finite list of rays in weight space containing the ray of $(x,a,b,c,d)$.
+Everything up to Lemma~\ref{lf:lem:poly} is valid for real weights; rationality is used only in
+Lemma~\ref{lf:lem:poly} and in Section~\ref{lf:scalar}.
+
+\subsection{Counting conventions}
+
+Write $R=\Z f_1\oplus\cdots\oplus\Z f_5$ with $|f_k|^2=w_k$ and $w=(x,a,b,c,d)$. For $n\in\Z^5$ the vector
+$\sum n_kf_k$ has norm $\sigma(n)\cdot w$ with $\sigma(n)=(n_1^2,\ldots,n_5^2)$.
+
+\begin{definition}\label{lf:def:target}
+A \emph{target} is an absolute coordinate vector $n\in\Z_{\ge 0}^5$ with $(n_2,n_3,n_4,n_5)\ne 0$. Its
+\emph{square sum} is $\|n\|=\sum n_k^2$, its \emph{support size} $s(n)$ is the number of nonzero entries, and it
+\emph{accounts for} $2^{s(n)-1}$ antipodal pairs of $R$. A \emph{demand} is an antipodal pair $\{\pm u\}$ of vectors of
+$L$ not lying on $\Z e_1$, together with the linear form in $w$ that gives $|u|^2$.
+\end{definition}
+
+The $2^{s(n)}$ sign choices of the nonzero entries of a target give distinct vectors, which form $2^{s(n)-1}$
+antipodal pairs, and distinct targets give disjoint sets. The vectors of $R$ off the axis $\Z f_1$ are exactly the
+vectors described by targets.
+
+\begin{lemma}\label{lf:lem:count}
+Let $\mathcal{D}$ be a finite set of distinct demands. For every real $\nu$,
+\[
+  \#\{u\in\mathcal{D}:\ |u|^2=\nu\}\ \le\ \sum_{n\ \text{target},\ \sigma(n)\cdot w=\nu}2^{s(n)-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+$L$ and $R$ have the same number of vectors of norm $\nu$. The nonzero multiples of $e_1$ and of $f_1$ have the
+same norms $k^2x$, one pair at each, so the numbers of pairs of norm $\nu$ off $\Z e_1$ and off $\Z f_1$ agree. The
+left side counts some of the former, the right side counts all of the latter.
+\end{proof}
+
+Two different demands are different pairs even when their norms agree, so demands of the same norm are counted
+separately: coincident demands add. This is the only way multiplicities enter.
+
+\subsection{The gap orthant}
+
+\begin{lemma}\label{lf:lem:orthant}
+The linear map $G(w)=(h,\ b-a,\ a-x,\ c-b,\ d-c)$ is bijective, and
+$w=\sum_k G_k(w)\,r_k$ with
+\[
+r_1=(1,1,1,1,1),\quad r_2=(1,1,2,2,2),\quad r_3=(0,1,1,1,1),\quad r_4=(0,0,0,1,1),\quad r_5=(0,0,0,0,1).
+\]
+The weights of a counterexample lie in the closed cone $K_0$ spanned by $r_1,\ldots,r_5$, with $G_1>0$ and $G_4>0$.
+On $K_0$ we have $0\le h\le x$ and $x=G_1+G_2$; hence $x=0$ exactly on the face spanned by $r_3,r_4,r_5$, where
+$a=b$, and $x=c=0$ exactly on the ray of $r_5$.
+\end{lemma}
+
+\begin{proof}
+The coordinates of $\sum G_kr_k$ are $G_1+G_2$, $G_1+G_2+G_3$, $G_1+2G_2+G_3$, $G_1+2G_2+G_3+G_4$ and
+$G_1+2G_2+G_3+G_4+G_5$; this inverts $G$. By (F1) and $x\le a\le b\le c\le d$ all gaps are nonnegative, and $G_1=h$
+and $G_4=c-b$ are positive. On $K_0$, $h=G_1\ge 0$ and $x-h=G_2\ge 0$. The coordinate $x=G_1+G_2$ vanishes exactly
+when $G_1=G_2=0$, and then $a=b=G_3$; if moreover $c=G_3+G_4=0$, only $G_5$ remains.
+\end{proof}
+
+A \emph{cone} below is a set $K=K_0\cap V$ with $V$ a rational linear subspace, given by its extreme rays
+(primitive integer vectors in weight coordinates, listed in lexicographic order). The \emph{tuple} of a linear form
+$\ell$ on $K$ is the list of its values on these rays; two linear forms agree on $K$ exactly when their tuples agree.
+A cone is \emph{viable} if some point of it has $h>0$ and $c>b$. Since all gaps are nonnegative on $K$, this holds
+exactly when the sum of its rays has $h>0$ and $c>b$. Only viable cones can contain counterexamples.
+
+\begin{lemma}\label{lf:lem:section}
+Let $K$ be a cone with rays $r_1,\ldots,r_k$ and let $\ell$ be a linear form. Then $K\cap\{\ell=0\}$ is spanned by
+the rays with $\ell(r_i)=0$ together with the vectors $\ell(r_i)\,r_j-\ell(r_j)\,r_i$ for $\ell(r_i)>0>\ell(r_j)$.
+Its extreme rays are those spanning vectors whose gap support (the set of nonzero gap coordinates) is minimal among
+the spanning vectors, and spanning vectors with the same minimal support are proportional.
+\end{lemma}
+
+\begin{proof}
+Let $w=\sum\lambda_ir_i$ with $\lambda\ge 0$ and $\ell(w)=0$. Let $P$ and $N$ be the indices with $\ell(r_i)>0$ and
+$\ell(r_j)<0$, and $M=\sum_{i\in P}\lambda_i\ell(r_i)=\sum_{j\in N}\lambda_j|\ell(r_j)|$. If $M=0$, all
+$\lambda_i$ with $i\in P\cup N$ vanish. Otherwise matching the positive mass with the negative mass gives
+\[
+ \sum_{i\in P}\lambda_ir_i+\sum_{j\in N}\lambda_jr_j
+ =\sum_{i\in P,\ j\in N}\frac{\lambda_i\lambda_j}{M}\bigl(\ell(r_i)\,r_j-\ell(r_j)\,r_i\bigr),
+\]
+which proves the first statement. The section is the intersection of the gap orthant with a linear subspace. If
+two of its nonzero elements satisfy $\operatorname{supp}y\subsetneq\operatorname{supp}w$, then $w-\varepsilon y$
+lies in the section for small $\varepsilon>0$, so $w$ is not extreme. If two nonproportional elements had the same
+support $\Sigma$, subtracting the largest admissible multiple of one from the other would give a nonzero element of
+smaller support; it is a nonnegative combination of spanning vectors, each with support inside its own, so some
+spanning vector would have support strictly inside $\Sigma$. Hence a spanning vector of minimal support spans an
+extreme ray, and every extreme ray is spanned by a spanning vector of minimal support.
+\end{proof}
+
+A section of a simplicial cone need not be simplicial: in Appendix~\ref{lf:branch} the first section of $K_0$ is a
+four-dimensional cone with five rays.
+
+\subsection{Shortages force equations}
+
+\begin{lemma}\label{lf:lem:shortage}
+Let $K$ be a cone, $\mathcal{D}$ a finite set of demands and $\mathcal{T}$ a finite set of targets that contains every
+target whose norm equals the norm of a demand of $\mathcal{D}$ at some point of $K$ with $x>0$. For a tuple $\tau$ on
+$K$ let $\delta(\tau)$ be the number of demands of $\mathcal{D}$ with tuple $\tau$, and $\theta(\tau)$ the number of
+pairs accounted for by the targets of $\mathcal{T}$ with tuple $\tau$. Suppose $\delta(\tau)>\theta(\tau)$ and let $F$ be a
+demand of tuple $\tau$. Then the weights $w$ of every counterexample in $K$ satisfy $\sigma(n)\cdot w=F(w)$ for some
+$n\in\mathcal{T}$ whose tuple differs from $\tau$, and the form $\sigma(n)\cdot w-F(w)$ vanishes or takes both signs on
+the rays of $K$. So $w$ lies in one of the sections $K\cap\{\sigma(n)\cdot w=F(w)\}$.
+\end{lemma}
+
+\begin{proof}
+Let $w\in K$ be the weights of a counterexample, so $x>0$, and let $\nu=F(w)$. The $\delta(\tau)$ demands of tuple
+$\tau$ have norm $\nu$, and the targets of tuple $\tau$, which account for $\theta(\tau)$ pairs, have norm $\nu$ too. By
+Lemma~\ref{lf:lem:count} the targets of norm $\nu$ account for at least $\delta(\tau)$ pairs, so some target $n$ of norm
+$\nu$ has another tuple, and $n\in\mathcal{T}$ by hypothesis. The difference form vanishes at $w$, which is a
+nonnegative combination of the rays of $K$, so it is not of one strict sign on all rays.
+\end{proof}
+
+\begin{remark}\label{lf:rem:shortage}
+The target $n$ may have the tuple of another demand of $\mathcal{D}$. It is not reserved for that demand: at $w$ the
+two demands may have the same norm, and then both are counted on the left of Lemma~\ref{lf:lem:count}. For the same
+reason other demands of norm $\nu$ at $w$ only increase the left side. The demand set $\mathcal{D}$ may be any finite
+set of pairs of $L$; omitting demands weakens the test but keeps it valid. The target set $\mathcal{T}$, on the other
+hand, must be complete in the stated sense: a missing target could create a false shortage and lose a solution.
+\end{remark}
+
+\begin{lemma}\label{lf:lem:budget}
+Let $j\ge 1$ and $-j-1\le i\le j$. At every point of $K_0$ the demand $\pm(ie_1+e_2)$ has norm
+$F_i=i^2x+ih+a\le a+(j+1)^2x$, and every target $n$ has norm at least $a+(\|n\|-1)x$. Hence at a point of $K_0$ with
+$x>0$ a target with the norm of such a demand has $\|n\|\le 1+(j+1)^2$.
+\end{lemma}
+
+\begin{proof}
+On $K_0$ we have $0\le h\le x$. For $0\le i\le j$, $F_i\le(i^2+i)x+a\le(j+1)^2x+a$, and for $i<0$, $F_i\le i^2x+a$. A
+target has a nonzero entry $n_k$ with $k\ge 2$, which contributes $n_k^2w_k\ge a+(n_k^2-1)x$, while every other entry
+$n_l$ contributes at least $n_l^2x$.
+\end{proof}
+
+In weight coordinates $F_i=(i^2+i)\,x+(1+i)\,a-i\,b$.
+
+\subsection{The cone stage}
+
+The cone stage treats viable cones in four rounds $j=1,2,3,4$, starting from $K_0$. In round $j$ the demands are the
+pairs $\pm(ie_1+e_2)$ with $-j-1\le i\le j$, and the targets are those with $\|n\|\le 1+(j+1)^2$. By
+Lemma~\ref{lf:lem:budget} this target list satisfies the hypothesis of Lemma~\ref{lf:lem:shortage} on every cone. A viable
+cone $K$ is treated as follows.
+\begin{enumerate}
+\item If some tuple is deficient ($\delta>\theta$), one deficient tuple is chosen, namely one with the fewest targets of
+another tuple whose difference form vanishes or changes sign on the rays of $K$ (the first in the order of $i$ in case
+of a tie). Then $K$ is replaced by the viable sections of Lemma~\ref{lf:lem:shortage} for that tuple, which are treated in
+the same round. Any deficient tuple would do; the choice only affects the number of cones.
+\item Otherwise, if $K$ has at most two rays and the only ray of $K$ with $x=0$, if any, is the ray of $r_5$, then $K$
+is \emph{retained}.
+\item Otherwise $K$ is carried to the next round.
+\end{enumerate}
+Sections are computed by Lemma~\ref{lf:lem:section} and identified by their lists of rays. A section has smaller
+dimension than its cone, so every round ends after finitely many steps.
+
+\begin{lemma}\label{lf:lem:conestage}
+The weights of every counterexample lie in a retained cone or in a cone carried beyond the fourth round.
+\end{lemma}
+
+\begin{proof}
+The weights lie in $K_0$ by Lemma~\ref{lf:lem:orthant}. If they lie in a cone treated in some round, then this cone is
+retained or carried, or the weights lie in one of the sections that replace it, by Lemma~\ref{lf:lem:shortage}. A
+non-viable section contains no counterexample. Induction on the dimension within a round, and on the round, gives the
+claim.
+\end{proof}
+
+After the fourth round exactly one cone is carried: the cone spanned by $(0,0,0,0,1)$, $(0,0,0,1,1)$ and
+$(1,2,2,2,2)$, on which $a=b=2x$.
+
+\begin{lemma}\label{lf:lem:122}
+If the weights of a counterexample lie in this cone, then $\sigma(n)\cdot w=7x$ for some target $n$ with
+$(n_4,n_5)\ne 0$ and $\|n\|\le 6$. Each viable section of the cone by such an equation has at most two rays, and its only
+ray with $x=0$, if any, is the ray of $r_5$; these sections are retained.
+\end{lemma}
+
+\begin{proof}
+On the cone $h=x+a-b=x$, so $|2e_2-e_1|^2=4a-2h+x=7x$, and by Lemma~\ref{lf:lem:count} some target has norm $7x$. A target
+with $n_4=n_5=0$ would satisfy $n_1^2+2n_2^2+2n_3^2=7$, which is impossible: $n_1$ would be odd and then
+$n_2^2+n_3^2\equiv 3\pmod 4$. A target has norm at least $a+(\|n\|-1)x=(\|n\|+1)x$, so $\|n\|\le 6$. The argument uses
+only the existence of one such target, so it holds whatever ties occur among $c$, $d$ and the multiples of $x$: an
+equality such as $c=d$ or $c+d=6x$ lies on the corresponding closed section. The statement about the rays is checked
+for each of the thirteen viable sections.
+\end{proof}
+
+Together, the four rounds and Lemma~\ref{lf:lem:122} retain $9{,}419$ distinct cones, of which $1{,}726$ have two rays and
+the others one. The program prints, for each round, the numbers of cones treated, carried and retained. The cone
+stage uses finite lists of demands, which are necessary tests, and complete lists of targets, whose completeness is
+Lemma~\ref{lf:lem:budget} or the bound $\|n\|\le 6$ above.
+
+\subsection{The interval stage}
+
+A retained cone with two rays $r,s$ is the closed interval of rays $ur+vs$, $u,v\ge 0$. If $c-x-a$ takes strictly
+opposite signs at $r$ and $s$, the ray on which $c=x+a$ is put in the list and the interval is split there. On each
+resulting open interval, called a \emph{piece}, $c-x-a$ does not change sign, so $m=\min(c,x+a)$ is a single linear
+form: $m=c$ if $c\le x+a$ at both ends and $m=x+a$ otherwise. The list starts with every viable ray of a retained cone
+(that is, $x>0$, $h>0$ and $c>b$ there; this includes the retained cones with one ray) and every split ray. By
+Lemmas~\ref{lf:lem:conestage} and~\ref{lf:lem:122}, a counterexample that is not on one of these rays lies in the
+open interior of a piece, where $h>0$ and $c>b$ hold automatically.
+
+On a piece with end rays $r',s'$, the \emph{profile} of a linear form is the pair of its values at $r'$ and $s'$. Two
+linear forms agree on the piece if and only if their profiles agree; if their profiles differ, they agree at most at
+one point of the open piece, namely at the ratio $v/u=-\Delta(r')/\Delta(s')$ when the differences $\Delta$ of the two
+forms at the ends have strictly opposite signs. Put $L_0=5(x+a)$.
+
+\begin{lemma}\label{lf:lem:L0}
+Let $S$ be the largest of the numbers $\lfloor L_0(e)/x(e)\rfloor$ over the ends $e$ of a piece with $x(e)>0$. Every
+target whose norm is at most $L_0$ at some point of the open piece has $\|n\|\le S$. An end with $x=0$ is the ray of
+$r_5$, and there $L_0=0$.
+\end{lemma}
+
+\begin{proof}
+A split ray has $x>0$, and an end with $x=0$ of a retained cone is the ray of $r_5$ by the retention rule; there
+$x=a=0$, so $L_0=0$. At a point $w$ of the open piece $x(w)>0$, and a target has norm at least $\|n\|\,x(w)$ because $x$
+is the smallest weight. So $\|n\|\le L_0(w)/x(w)$. If both ends have $x>0$, this quotient of two positive linear
+functions is monotone along the piece and bounded by its values at the ends. If one end is the ray of $r_5$, label this end $s'.$ Then
+$L_0(ur'+vs')/x(ur'+vs')=L_0(r')/x(r')$ for all $u,v>0$.
+\end{proof}
+
+\paragraph{Test 1, binary demands.} The demands are the pairs $\pm(ie_1+je_2)$ with $|i|\le 9$ and $1\le j\le 6$
+whose norm $xi^2+hij+aj^2$ is at most $L_0$ at both ends, hence on the whole piece. The targets are those with
+$\|n\|\le S$, except those whose norm exceeds $L_0$ on the whole open piece, which can equal no demand there. If some
+profile is deficient, the lexicographically least deficient profile is chosen and every point of the open piece where
+it meets a target profile of another value is added to the list; the piece is then closed. By the argument of
+Lemma~\ref{lf:lem:shortage} and by Lemma~\ref{lf:lem:L0}, a counterexample in the open piece is one of these points.
+
+\paragraph{Test 2, the third vector.} For every target profile $t$ with $m\le t\le m+x$ at some point of the open
+piece, and every target profile $t'$ with $m\le t'\le m+a$ at some point of the open piece, put $p=m+x-t$,
+$q_0=m+a-t'$ and $q=\pm q_0$, using only $q=q_0$ when $p$ vanishes identically on the piece, as (F3) allows. These
+choices are complete: at a counterexample in the open piece, $v-e_1$ lies in $L$ outside $B$ and has norm
+$m+x-p\in[m,m+x]$ by (F3) and (F5), and $m+x\le L_0$, so its norm is the norm of a target in the list; likewise the
+shorter of $v\pm e_2$ has norm $m+a-|q|\in[m,m+a]$. For a choice the weak inequalities $0\le p\le x$, $0\le q_0\le a$
+and
+\[
+ F(i,j)+ip+jq\ge 0,\qquad F(i,j)=xi^2+hij+aj^2,\qquad |i|\le 7,\ |j|\le 4,
+\]
+from (F3) and (F5) are linear on the piece; the choice is discarded if they have no common solution $ur'+vs'$ with
+$u,v>0$. A choice that is feasible only at an end ray is thereby dropped, which loses nothing, because the viable end
+rays are already in the list. Otherwise the demands are those of test~1 together with the pairs $\pm(v+ie_1+je_2)$, $|i|\le 7$, $|j|\le 4$,
+of norm $m+F(i,j)+ip+jq$, kept when this norm is at most $L_0$ at both ends. These are pairs of $L$ outside $B$,
+distinct from each other and from the binary demands. A deficient profile again sends to the list the points where the
+least deficient profile meets another target profile, and closes the choice. The boxes of indices in tests~1 and~2
+are finite lists of necessary conditions: omitting vectors would only weaken them.
+
+A choice whose weak inequalities hold at a single ratio is not treated separately: it goes through the shortage test
+and, if it has no shortage, through test~3, both over the whole piece. A counterexample with such a choice is then a
+collision point or a root by Lemma~\ref{lf:lem:poly}, so nothing is lost. The program also records the single feasible
+ratios and checks that each of them already lies in the list.
+
+\paragraph{Test 3, the determinant polynomials.} For a choice without shortage put $A=4xab-D$ with $D$ as in (F4).
+By (F4) one of the four forms
+\[
+ P_0=A,\qquad P_z=A\,z^2cd-xab\bigl((c+d)z-cd\bigr)^2\quad(z=x,a,b)
+\]
+vanishes at a counterexample: if $g=0$ then $A=0$, and if $g=1/c+1/d-1/z$ then $A=xab\,cd\,g^2$ and
+$g=((c+d)z-cd)/(cdz)$.
+
+\begin{lemma}\label{lf:lem:poly}
+On a piece with ends $r',s'$ write $w=ur'+vs'$. Each of $P_0,P_x,P_a,P_b$ is a homogeneous polynomial in $(u,v)$ of
+degree at most $7$ with integer coefficients. If none of them vanishes identically, every rational counterexample in
+the open piece with this choice is a point $ur'+vs'$ for which $t=v/u$ is a positive rational root of $P(1,t)$ for one
+of the four polynomials. These roots are all found by the rational root theorem applied to the lowest and the highest
+nonzero coefficients of $P(1,t)$.
+\end{lemma}
+
+\begin{proof}
+On a piece $x,a,b,c,d,h$ and $m$ are linear forms in $(u,v)$, and so are $p$ and $q$ by construction. Hence $D$ and
+$A$ are sums of products of three linear forms, $z^2cd$ and $((c+d)z-cd)^2$ have degree four, and $xab$ has degree
+three. After the rational specialization $w$ is rational, and $r',s'$ are rational and independent, so $(u,v)$ is
+proportional to a rational pair with $u,v>0$, and $t=v/u$ is a positive rational number. Write
+$P(1,t)=t^kQ(t)$ with $Q(0)\ne 0$. A root $\alpha/\beta$ of $Q$ in lowest terms has $\alpha\mid Q(0)$ and $\beta$ dividing
+the leading coefficient of $Q$; these are the lowest and the highest nonzero coefficients of $P(1,t)$. The factor
+$t^k$ and a vanishing leading coefficient (degree loss) correspond to zeros of $P$ at the end rays $(u,v)=(1,0)$ and
+$(0,1)$, which are already in the list if viable. If one of the four polynomials vanished identically, the step would give no
+finite set; the program checks for every choice that none does. A nonzero value of $P$ at sample points would not
+exclude zeros elsewhere, and is not used: the roots themselves are computed.
+\end{proof}
+
+The program forms $P(1,t)$ from its values at nine integers, checks that the eighth difference vanishes, and applies
+the rational root theorem to positive divisors. An independent implementation expands the products of the linear
+polynomials directly, isolates the real roots by Sturm sequences and tests in each isolating interval the only
+possible rational root with denominator dividing the leading coefficient; it finds the same roots.
+
+\begin{proposition}\label{lf:prop:cover}
+The weights of every rational oriented counterexample of rank five lie on one of $15{,}324$ rays. These arise from
+$9{,}419$ retained cones. Splitting the $1{,}726$ two-ray cones at $c=x+a$ gives $1{,}981$ open intervals, of which
+test~1 closes $1{,}833$. On the remaining $148$ intervals, $84$ choices reach test~3; no polynomial vanishes identically,
+and the roots give $45$ occurrences.
+\end{proposition}
+
+\begin{proof}
+By Lemmas~\ref{lf:lem:conestage} and~\ref{lf:lem:122} the weights lie in a retained cone. If they are not on a listed
+ray, they lie in the open interior of a piece. There they are a point listed by test~1, or they satisfy one of the
+choices of test~2, which are complete. For that choice they are a point listed by the shortage of test~2, or a root
+listed by test~3 (Lemma~\ref{lf:lem:poly}). The numbers are those printed by the program.
+\end{proof}
+
+Only Lemma~\ref{lf:lem:poly} uses rationality. Everything else in this section is a statement about real weights in
+the closed orthant: necessary counting conditions (Lemmas~\ref{lf:lem:count} and~\ref{lf:lem:shortage}), complete
+lists of targets (Lemmas~\ref{lf:lem:budget}, \ref{lf:lem:122} and~\ref{lf:lem:L0}), and exact cone sections
+(Lemma~\ref{lf:lem:section}).
+
+\section{Rank five: scalar comparison}\label{lf:scalar}
+
+Each of the $15{,}324$ rays of Proposition~\ref{lf:prop:cover} is tested by two necessary conditions, one for $L$ and
+one for its dual. Throughout, a ray is represented by its primitive positive integer vector $(x,a,b,c,d)$.
+
+\subsection{Integrality and scaling}
+
+With integer weights every norm of $R$, hence of $L$, is an integer, and so is every doubled pairing
+$2\langle u,u'\rangle=|u+u'|^2-|u|^2-|u'|^2$ of vectors of $L$; in particular $h$, $p$ and $q$ are integers. For the dual
+put $k=\operatorname{lcm}(x,a,b,c,d)$. Multiplying all norms of $R^\#$ by $k$ gives the diagonal lattice with integer
+weights $(k/d,k/c,k/b,k/a,k/x)$, in increasing order, and the same scaling of $L^\#$ has the same norms with the same
+multiplicities. Its norms and doubled pairings are integers. The dual plane $C$ becomes a plane lattice with norms
+$k/d$, $k/c$ and doubled pairing $H=kg$; by Lemma~\ref{op:lem:five-g}, $H=0$ or $H=k/c+k/d-k/z$ with $z\in\{x,a,b\}$,
+and $0\le H\le k/d$.
+
+\subsection{One side of the test}
+
+\begin{lemma}\label{lf:lem:side}
+Let $\Lambda$ be a lattice with the same norms, with multiplicities, as the diagonal lattice
+$\langle X_1,\ldots,X_5\rangle$ with integers $X_1\le\cdots\le X_5$. Let $\Pi=\Z\varepsilon_1+\Z\varepsilon_2\subset\Lambda$
+with $|\varepsilon_1|^2=X_1$, $|\varepsilon_2|^2=X_2$ and doubled pairing $H\in[0,X_1]$. Suppose that every vector of
+$\Lambda$ of norm at most $X_4$ lies in a sublattice $\Sigma$ of rank three containing $\Pi$, and that a vector $z$ of
+least norm $M$ in $\Lambda\setminus\Pi$ satisfies $\Sigma=\Pi+\Z z$. Put $P=2\langle z,\varepsilon_1\rangle$ and
+$Q=2\langle z,\varepsilon_2\rangle$, normalized by $P\ge 0$, and by $Q\ge 0$ if $P=0$ or $H=0$. For an integer $N$ and
+$0<\nu\le N$ let $\rho(\nu)$ be the number of pairs of norm $\nu$ of the diagonal lattice minus the number of pairs of
+norm $\nu$ of $\Pi$. Then:
+\begin{enumerate}
+\item[(a)] $\rho(\nu)\ge 0$ for all $\nu\le N$;
+\item[(b)] if $M\le N$, then $M$ is the least $\nu$ with $\rho(\nu)>0$;
+\item[(c)] $0\le P\le X_1$ and $|Q|\le X_2$, and $\rho$ is positive at each of $M+X_1\pm P$ and $M+X_2\pm Q$ that is
+  at most $N$;
+\item[(d)] $4\det\Sigma=(4X_1X_2-H^2)M-X_2P^2-X_1Q^2+HPQ$;
+\item[(e)] for $\nu\le N$ the number of pairs of norm $\nu$ in $\Sigma\setminus\Pi$ is at most $\rho(\nu)$, with
+  equality for $\nu\le\min(X_4,N)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For every $\nu$, $\Lambda$ has as many pairs of norm $\nu$ as the diagonal lattice, so $\Lambda\setminus\Pi$ has exactly
+$\rho(\nu)$ pairs of norm $\nu$; this gives (a) and (b). Replacing $z$ by $-z$ changes the signs of $P$ and $Q$, and when
+$H=0$ the map $\varepsilon_2\mapsto-\varepsilon_2$ preserves the Gram matrix of $\Pi$ and changes the sign of $Q$ alone;
+this justifies the normalization. The vectors $z\pm\varepsilon_1$ and $z\pm\varepsilon_2$ lie in $\Lambda\setminus\Pi$,
+so their norms $M+X_1\pm P$ and $M+X_2\pm Q$ are at least $M$ and carry pairs of $\Lambda\setminus\Pi$, which is (c).
+Item (d) is the determinant of the Gram matrix of $\varepsilon_1,\varepsilon_2,z$, multiplied by four. Finally
+$\Sigma\setminus\Pi\subset\Lambda\setminus\Pi$, and every vector of $\Lambda$ of norm at most $X_4$ lies in $\Sigma$.
+\end{proof}
+
+The test computes $\rho$ exactly through $N$ and rejects if (a) fails. It takes $M$ from (b), runs through all $(P,Q)$
+allowed by (c) whose value in (d) is admissible for the side (see below), and for each such triple enumerates all
+vectors $n_1\varepsilon_1+n_2\varepsilon_2+n_3z$ with $n_3\ge 1$, one from each pair of $\Sigma\setminus\Pi$, of norm at
+most $N$. By the Cauchy--Schwarz inequality against the dual basis of $\Sigma$, such a vector has
+$n_i^2\le N\,(G^{-1})_{ii}$, where $G$ is the Gram matrix; the three cofactors give
+$(G^{-1})_{11}=(4X_2M-Q^2)/(4\det G)$, $(G^{-1})_{22}=(4X_1M-P^2)/(4\det G)$ and
+$(G^{-1})_{33}=(4X_1X_2-H^2)/(4\det G)$. A
+triple fails if some count of (e) exceeds $\rho$ (an overcount) or if equality fails at some $\nu\le\min(X_4,N)$. Above
+$X_4$ only the inequality is required. The ray is excluded on this side when no triple passes. The search for $(P,Q)$ and
+the enumeration in (e) are exhaustive; only these make the exclusion valid.
+
+\subsection{The primal and the dual instance}
+
+\emph{Primal.} $\Lambda=L$, $\Pi=B$, $\Sigma=S$, $z=v$, $(X_1,\ldots,X_5)=(x,a,b,c,d)$, $H=h$ and $N=4(x+a)$. The
+hypotheses are (F2), (F3) and the fact from Section~\ref{op:sec:five} that every vector of $L$ of norm at most $c$ lies
+in $S=B+\Z v$. The admissible values of (d) are $xab(4-cdg^2)$ for $g=0$ and for $g=1/c+1/d-1/z$ with $0<g\le 1/d$,
+$z\in\{x,a,b\}$,
+subject to $T\ge b$. Since $4\det B=4xa-h^2$ and $T=\det S/\det B$, the last condition reads
+$(4xa-h^2)M-ap^2-xq^2+hpq\ge b(4xa-h^2)$; it is automatic for $g=0$.
+
+\emph{Dual.} $\Lambda$ is the scaled dual lattice, $\Pi$ the scaled plane $C$, $\Sigma$ the scaled lattice $U$,
+$(X_1,\ldots,X_5)=(k/d,k/c,k/b,k/a,k/x)$ and $N=8(k/d+k/c)$. The doubled pairing is $H=kg$ for the value of $g$ found in
+the primal triple ($H=0$ when $g=0$). The only admissible value of (d) is four times the determinant after scaling $U$,
+\[
+ 4k^3\beta/(bcd)=k^3(4xa-h^2)/(xabcd),\qquad \beta=1-h^2/(4xa),
+\]
+and the row is excluded if this number is not an integer. The hypotheses are the dual statements of
+Section~\ref{op:sec:five}: every dual vector of norm at most $1/a$ lies in $U$, and a vector of least norm of
+$L^\#\setminus C$ completes $C$ to a basis of $U$.
+
+\begin{lemma}\label{lf:lem:bounds}
+On the primal side $M=\min(c,x+a)$, so $M\le c$ and $M+2a\le x+3a\le N$; all norms in (c) are therefore at most $N$, and
+(e) requires equality through $\min(c,N)$. On the dual side $M\le k/a$, and $M+2k/c\le N$ holds on every row that
+reaches the dual test.
+\end{lemma}
+
+\begin{proof}
+By (F3), the least norm of $L$ outside $B$ is $m=\min(c,x+a)$, and by Lemma~\ref{lf:lem:side}(b) it equals $M$. Since
+$a\ge x$, $M+2a\le x+3a\le 4(x+a)$. On the dual side the least norm outside $C$ is at most $1/a$ by
+Section~\ref{op:sec:five}, which gives $M\le k/a$ after scaling. The inequality $M+2k/c\le 8(k/d+k/c)$ is not automatic;
+on each side the program asserts $M\le X_4$ and $M+2X_2\le N$ whenever (a) passes and there is a determinant to test, and
+$(4X_1X_2-H^2)M<16\det\Sigma$ for every admissible triple, that is $M<4T$ with $T=\det\Sigma/\det\Pi$ the squared height
+of the first layer of $\Sigma$ over $\Pi$, so that $z$ lies in a layer $\pm1$; all these assertions hold.
+\end{proof}
+
+When $M+2X_2\le N$, every norm in (c) is at most $N$, so the search for $(P,Q)$ is complete. The program never needs a
+norm above $N$.
+
+\begin{proposition}\label{lf:prop:rows}
+Of the $15{,}324$ rays, exactly $64$ pass the primal test, with $69$ admissible triples. Exactly three weight lists pass the
+dual test:
+\begin{center}
+\begin{tabular}{@{}lllr@{}}
+\toprule
+Primal $(x,a,b,c,d)$ & Scaled dual & $k$ & Dual triple $(M,P,Q)$\\
+\midrule
+$(7,14,14,16,28)$ & $(4,7,8,8,16)$ & $112$ & $(8,4,0)$\\
+$(46,69,92,96,138)$ & $(16,23,24,32,48)$ & $2208$ & $(24,8,0)$\\
+$(141,188,282,288,376)$ & $(36,47,48,72,96)$ & $13536$ & $(48,12,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In all three rows the primal triple is $(m,p,q)=(c,0,0)$ with $g=0$, so $4\det S=4xab$, and $c<x+a<d$; on the dual side
+$H=0$ and $Q=0$.
+\end{proposition}
+
+\begin{proof}
+The program applies Lemma~\ref{lf:lem:side} on both sides to every ray. The data in the table are its output. For the
+first row, for instance, $4\det S=(4\cdot 7\cdot 14-49)\cdot 16=5488=4\cdot 7\cdot 14\cdot 14$, and
+$k^3(4xa-h^2)/(xabcd)=112^3\cdot 343/614656=784=(4\cdot 4\cdot 7)\cdot 8-7\cdot 4^2$.
+\end{proof}
+
+These three rows are excluded in Section~\ref{sec:last}. A second exact implementation of the two tests, which tries
+on the dual side all options of Lemma~\ref{op:lem:five-g} instead of the primal value of $g$, leaves the same $64$ rays,
+the same $69$ triples and the same three rows.
+
+\section{Rank five: the last layer}\label{sec:last}
+
+Proposition~\ref{lf:prop:rows} leaves three weight lists, in the primitive integral scale. For each of them the
+scalar comparison admits only the following data: on the primal side $m=c$, $p=q=0$ and $g=0$; on the dual side the
+third basis vector $z'$ of $U$ (as in Lemma~\ref{op:lem:five-dual}) has scaled norm $M=km'$ and doubled scaled inner
+products $P=kP'$, $Q=kQ'$ with $y_1,y_2$, and $Q=0$. The three lists form one family: for $j=1,2,3$ and
+$\ell=4j(j+1)-1$ they are $(j\ell,(j+1)\ell,2j\ell,2j(\ell+1),2(j+1)\ell)$.
+
+\subsection{The kernel of the shortest dual vector}\label{fb:kernel}
+
+Throughout this section the orientation of the two short planes is fixed, so that every vector of norm at most
+$b$ lies in $B$ and $T\ge b$. We assume $g=0$, $p=q=0$ and $m=c<x+a<d$, and that the third basis vector $z'$ of $U$
+satisfies $\langle z',y_2\rangle=0$. These are the data of the rows that survive the scalar comparison.
+
+\begin{lemma}\label{fb:split}
+Under these assumptions $T=c$ and $S=B\perp\Z v$. The lattice $J=L\cap y_1^{\perp}$ splits orthogonally as
+$J=J_0\perp\Z v$ with $B\subset J_0$ and $\det J_0=xab$. The layers of $J_0$ over $B$ have squared heights $n^2c$,
+$n\in\Z$.
+\end{lemma}
+
+\begin{proof}
+Since $p=q=0$, the Gram matrix of $(e_1,e_2,v)$ is block diagonal. Hence $\det S=c\det B$ and $T=c$. The orthogonal
+complement of $B$ is the orthogonal sum of the plane of $C$ and the line $B^{\perp}\cap C^{\perp}$. This line is
+spanned by $v$, because $v\in S\subset C^{\perp}$ and $v\perp B$.
+
+The lattice $U$ contains $C$ as a saturated plane. Since $(y_1,y_2,z')$ is a basis of $U$, the vector $z'$ lies in a
+layer $\pm1$ of $U$ over $C$, of squared height $\det U/\det C=1/T=1/c$. Hence the component of $z'$ along $v$ is
+$\pm v/c$. Its component in the plane of $C$ is a multiple of $y_1$, since
+$y_1\perp y_2$ and $z'\perp y_2$. Thus $z'=\pm v/c+\alpha y_1$ for some real $\alpha$.
+
+For $u\in J$ this gives $\langle v/c,u\rangle=\pm\langle z',u\rangle\in\Z$. The vector $v$ lies in $J$ and
+$\langle v/c,v\rangle=1$. So the integral functional $\langle v/c,\cdot\rangle$ splits $J=\Z v\perp J_0$ with
+$J_0=J\cap v^{\perp}$, and $B\subset J_0$.
+
+A shortest dual vector is primitive, so $\det J=|y_1|^2\det L=xabc$ and $\det J_0=xab$. Finally $B$ is saturated in
+$J_0$, and $\det J_0/\det B=xab/(xa\beta)=b/\beta=T=c$.
+\end{proof}
+
+\subsection{The positive layer}\label{fb:positive}
+
+\begin{lemma}\label{fb:layer}
+Strictly below $d$ the theta series of $J_0$ equals that of $\langle x,a,b\rangle$. Consequently $J_0$ contains a
+vector $w$ of norm $x+a$ in the layer $+1$ over $B$. Its doubled pairings $X=2\langle w,e_1\rangle$ and
+$Y=2\langle w,e_2\rangle$ are integers with $|X|\le x$, $|Y|\le a$ and
+\begin{equation}\label{fb:eq}
+aX^2-hXY+xY^2=(4xa-h^2)(x+a-c).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Every vector $u$ of $L$ with $|u|^2\le d$ satisfies $|\langle u,y_1\rangle|\le1$. Equality would split off an axis
+of norm $d$, so $u\in J$. The theta series of $L$ and of $J$ therefore agree through $d$. Now $\theta_J$ is the
+product of the theta series of $J_0$ and of $\langle c\rangle$. The theta series of $R$ is the product of those of
+$\langle x,a,b\rangle$, $\langle c\rangle$ and $\langle d\rangle$, and the last factor is $1$ below $d$. The series
+of $\langle c\rangle$ has constant term $1$, so cancelling it preserves agreement below $d$. This gives the first
+claim.
+
+Below $x+a$ the target $\langle x,a,b\rangle$ consists of the multiples of the first axis and the vectors of norms
+$a$ and $b$. The plane $B$ supplies exactly these: the multiples of $e_1$, $\pm e_2$ and $\pm(e_2-e_1)$. It has no
+other vector of norm at most $x+a$. A vector with coefficient $\pm1$ on $e_2$, other than $\pm e_2$ and
+$\pm(e_2-e_1)$, costs at least $\min(x+a+h,\,2x-a+2b)>x+a$, by convexity in the coefficient of $e_1$. A vector
+whose coefficient on $e_2$ has absolute value at least $2$ costs at least $4a-x>x+a$. At $x+a<d$ the target has at
+least the two pairs $(\pm1,\pm1,0)$ (four pairs in the first row, where $a=b$). So $J_0$ has vectors of norm $x+a$ outside $B$, and none of smaller norm
+outside $B$.
+
+Such a vector lies in a layer $n$ with $n^2c\le x+a<4c$, so $n=\pm1$; choose $w$ in the layer $+1$. The vectors
+$w\pm e_1$ and $w\pm e_2$ are again outside $B$, which gives $|X|\le x$ and $|Y|\le a$. The projection of $w$ to the
+plane of $B$ has norm $x+a-c$, and the inverse Gram matrix of $(e_1,e_2)$ turns this into \eqref{fb:eq}. The
+weights are integers, so all norms of $L$ are integers, and $X,Y\in\Z$ by polarization.
+\end{proof}
+
+\subsection{A congruence excludes the three rows}\label{fb:congruence}
+
+\begin{proposition}\label{fb:prop}
+The three weight lists left by the scalar comparison are
+\[
+(j\ell,\ (j+1)\ell,\ 2j\ell,\ 2j(\ell+1),\ 2(j+1)\ell),\qquad j=1,2,3,\quad \ell=4j(j+1)-1=7,\ 23,\ 47 .
+\]
+For each of them equation \eqref{fb:eq} has no integer solution. Hence none of them carries a counterexample.
+\end{proposition}
+
+\begin{proof}
+Here $h=\ell$ and $4xa-h^2=\ell^3$, and $\rho=x+a-c=\ell-2j=5,19,41$ is prime. Dividing \eqref{fb:eq} by $\ell$
+gives $(j+1)X^2-XY+jY^2=\ell^2\rho$. Multiplying by $4(j+1)$ gives
+\[
+(2(j+1)X-Y)^2+\ell Y^2=4(j+1)\ell^2\rho .
+\]
+The right side vanishes modulo $\rho$. Now $-\ell\equiv3,15,35\pmod\rho$, and in each case its power with exponent
+$(\rho-1)/2$ is $-1$, so it is not a square modulo $\rho$. Hence $\rho\mid Y$. Then $\rho\mid2(j+1)X$, and since
+$\rho$ does not divide $2(j+1)$, also $\rho\mid X$. So $\rho^2$ divides $(j+1)X^2-XY+jY^2=\ell^2\rho$, which is
+divisible by $\rho$ exactly once. This is a contradiction.
+\end{proof}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}cccccc@{}}\toprule
+$j$ & weights $(x,a,b,c,d)$ & $\ell=h$ & $\rho=x+a-c$ & reduced equation & $-\ell \bmod \rho$\\\midrule
+1 & $(7,14,14,16,28)$ & 7 & 5 & $2X^2-XY+Y^2=5\cdot7^2$ & 3\\
+2 & $(46,69,92,96,138)$ & 23 & 19 & $3X^2-XY+2Y^2=19\cdot23^2$ & 15\\
+3 & $(141,188,282,288,376)$ & 47 & 41 & $4X^2-XY+3Y^2=41\cdot47^2$ & 35\\\bottomrule
+\end{tabular}
+\caption{The last layer. In each row the residue in the last column is not a square modulo $\rho$.}\label{fb:table}
+\end{table}
+
+\begin{remark}\label{fb:control}
+The congruence excludes every integer pair. The bounds $|X|\le x$ and $|Y|\le a$ are therefore not needed for the
+proof. The program keeps the exhaustive search over this box as an independent control, and it finds no solution
+in any of the three rows.
+\end{remark}
+
+\begin{remark}\label{fb:alternate}
+A second calculation uses the weaker bound $5k/c+4k/d$ in the scaled dual comparison in place of $8(k/d+k/c)$. It
+leaves two further lists with the same perpendicularities, $(316,395,632,640,790)$ and $(26,65,78,80,195)$. The
+bound used here removes both before this section: up to $8(k/d+k/c)$ the layer lattice $U$ has more vectors than
+the dual target at the scaled norms $800$ and $400$, respectively.
+
+The first list is the member $j=4$ of the same family, with $\ell=79$ and $\rho=71$. It is excluded by the same
+congruence, since $-79$ is not a square modulo $71$.
+
+The second list has $h=13$, $4xa-h^2=3\cdot13^3$ and $\rho=11$. Here $-6591$ is a square modulo $11$, and the
+equation $65X^2-13XY+26Y^2=72501$ has exactly the solutions $\pm(13,52)$. The target needs two pairs at
+$x+a=91$, and at a fixed height the pairings determine the vector. So the layer $+1$ would contain one vector with
+pairings $(13,52)$ and one with $(-13,-52)$. Their difference lies in $B$ and has norm $4\rho=44$, but every norm of
+$B$ is a multiple of $13$. This excludes the second list as well.
+\end{remark}
+
+\begin{remark}[Why the same obstruction recurs]\label{fb:jacobi}
+In fact, for every integer $j\ge1$ the equation
+\[
+ (j+1)X^2-XY+jY^2=\ell^2\rho,\qquad
+ \ell=4j(j+1)-1,\quad \rho=4j^2+2j-1,
+\]
+has no integral solution. This observation concerns the equation alone.
+Since $\ell\equiv 2j\pmod{\rho}$ and $2j(2j+1)=\rho+1$, the Jacobi symbol satisfies
+\[
+ \left(\frac{-\ell}{\rho}\right)=\left(\frac{-(2j+1)}{\rho}\right)
+ =(-1)^{(j+1)(\rho-1)/2+j}=-1.
+\]
+Indeed, quadratic reciprocity interchanges the odd coprime numbers $2j+1$ and $\rho$,
+with $\rho\equiv-1\pmod{2j+1}$ and $(\rho-1)/2\equiv j-1\pmod2$.
+Thus some prime $p$ occurs to an odd power in $\rho$ with $-\ell$ a nonsquare modulo $p$.
+It divides neither $\ell$ nor $2(j+1)$. As above, if $p$ divides the binary form it divides
+both arguments. Removing their common powers of $p$ shows that every nonzero represented
+value has even $p$-adic valuation, whereas $\ell^2\rho$ has odd valuation.
+\end{remark}
+
+\section{Rank six and higher}\label{sec:six}
+
+The construction of Example~\ref{ex:six} works for any two binary linear codes $C_1,C_2\subset\mathbb F_2^n$ with the same
+number of words of each weight: the lattices $\{u\in\Z^n:\ u\bmod2\in C_i\}$ are isospectral, because the vectors
+reducing to a word $c$ are the vectors with odd coordinates exactly on the support of $c$, and a permutation of
+coordinates matches the vectors of two words of equal weight norm for norm. The pair of
+\cite[Proposition~3.14]{NRR} is given there as $A\Z^6$ for two matrices $A$, so the lattices are spanned by the
+columns of $A$; read by rows, the second matrix would span a different lattice with odd norms, which is not
+isospectral to the first. The columns are
+\[
+ \Lambda:\ (1,1,0,0,0,0),(1,-1,0,0,0,0),\dots,\qquad
+ \Omega:\ \begin{aligned}[t]&(1,0,1,0,0,0),\ (1,0,-1,0,0,0),\ (0,0,1,0,1,0),\\
+ &(0,0,0,0,0,2),\ (0,1,0,1,1,1),\ (1,1,0,-1,0,1)\end{aligned}
+\]
+span lattices containing $2\Z^6$, and reduce modulo two to the codes $C_1$, $C_2$ of Example~\ref{ex:six}.
+For $\Lambda$ this is clear. For $\Omega$, with $c_1,\dots,c_6$ the six columns in the order printed,
+\begin{align*}
+ 2e_1&=c_1+c_2, & 2e_3&=c_1-c_2, & 2e_6&=c_4,\\
+ 2e_2&=c_5+c_6-c_2-c_3-c_4, & 2e_4&=c_1-c_3+c_5-c_6, & 2e_5&=c_2-c_1+2c_3 .
+\end{align*}
+So $\Lambda=\Lambda_1$ and $\Omega=\Lambda_2$, each with determinant $64$.
+
+\begin{proposition}\label{prop:six}
+For every $n\ge6$ the lattice $\langle 2,\dots,2\rangle$ of rank $n$ is isospectral to a lattice that is not
+rectangular. In particular Theorem~\ref{thm:main} fails in every rank $n\ge6$ for some weights, and already for equal
+weights.
+\end{proposition}
+
+\begin{proof}
+For $n=6$ this is Example~\ref{ex:six}. For $n>6$ take $\Lambda_2\oplus\langle2,\dots,2\rangle$ with a summand of rank
+$n-6$. Theta functions multiply under orthogonal sums, so it is isospectral to
+$\Lambda_1\oplus\langle2,\dots,2\rangle\cong\langle2,\dots,2\rangle$. Its least norm is still $2$, attained, among others, by the two
+vectors of $\Lambda_2$ with inner product $1$, so it is not rectangular.
+\end{proof}
+
+Any summand $\langle w_7,\dots,w_n\rangle$ with all $w_i\ge2$ serves equally well, since the two nonorthogonal vectors
+remain of least norm; for a summand with a weight below $2$ this argument does not apply. The proposition says nothing about a particular rectangular lattice of rank six or more; for
+many weights the one-sided statement may hold. Three statements should be kept apart.
+\begin{itemize}
+\item \emph{Two rectangular lattices.} Isospectral rectangular lattices are isometric in every rank
+\cite[Theorem~2.35]{NRR}.
+\item \emph{Equal weights.} A lattice of rank at most five isospectral to a scaled $\Z^n$ is a scaled $\Z^n$; this is
+stated in \cite[Proposition~3.14]{NRR}, whose proof attributes it to \cite[p.~60]{Conway}, and it is the case $s_1=\dots=s_n$ of Theorem~\ref{thm:main}. It fails from
+rank six on by Proposition~\ref{prop:six}.
+\item \emph{One rectangular lattice, arbitrary weights.} This is Theorem~\ref{thm:main} for ranks at most five. The
+same proposition shows that no uniform statement holds from rank six on.
+\end{itemize}
+The program checks the example independently of this argument: it builds both lattices as preimages of the two codes,
+checks the weight distributions and the determinant $64$ of explicit bases, compares the counts through norm $25$ by
+direct enumeration, and finds the nonorthogonal shortest vectors; it repeats the comparison after adding the summand
+$\langle3\rangle$. The printed generator matrices of \cite{NRR} are checked by hand above.
+
+\section{How to check}\label{sec:check}
+
+The distribution contains one program, \texttt{check.py}. It needs Python~3.10 or newer with assertions enabled and
+only the standard library. It reads no data file, uses no network and writes no file during a check. Every decision
+uses exact integers or rational numbers; the only floating-point value is the elapsed time it reports. From the folder
+that contains it run
+\begin{center}
+\begin{tabular}{@{}ll@{}}\toprule
+Command & Purpose\\\midrule
+\texttt{python -I -B check.py --quick} & a short tour in well under a second\\
+\texttt{python -I -B check.py} & the complete computation, seven stages, about ten seconds\\
+\texttt{python -I -B check.py --damage} & negative controls, about half a minute\\\bottomrule
+\end{tabular}
+\end{center}
+Times refer to a recent desktop computer. The program refuses to run with \texttt{-O}, which would disable its
+assertions. Each run ends with a machine-readable summary whose field \texttt{verdict} reads \texttt{PASS quick},
+\texttt{PASS full} or \texttt{PASS damage}.
+
+\subsection{The seven stages}
+Table~\ref{tab:stages} lists the stages of the complete run with the counts it prints and the part of the proof each
+stage supports. The counts are not inputs: the program derives every list from the definitions in the stated
+sections and compares the result with the conditions of the proof. A different but equally valid implementation may
+produce different intermediate lists; only the final conclusions are forced.
+
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}c>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.34\textwidth}@{}}\toprule
+Stage & What it computes and prints & Supports\\\midrule
+1 & interpreter, assertions, standard-library modules & --\\
+2 & the counting identities used in ranks one to three, with ties & Section~\ref{op:sec:small} (illustration only)\\
+3 & rank four: $153$ pairs of required representations, none identically zero; nine rational shapes; the missing
+layer in each shape; no survivor; an irrational pair that passes both short tests & Section~\ref{op:sec:four}\\
+4 & rank five: the cone cover of the gap orthant, with $9{,}419$ retained cones; the exceptional cone has $13$
+viable sections, nine of them not already retained in the four rounds & Section~\ref{lf:cover}\\
+5 & rank five: $1{,}981$ open intervals reduced to $15{,}324$ primitive rational rays ($1{,}833$ intervals closed by
+the binary test; $84$ choices reach the determinant test, with $45$ roots) & Section~\ref{lf:cover}\\
+6 & rank five: scalar primal test ($69$ admissible data on $64$ weight lists) and scaled dual test ($3$ rows);
+the finite box of the last layer, with no solution & Sections~\ref{lf:scalar} and~\ref{sec:last}\\
+7 & the rank-six pair: both lattices as preimages of the two codes, determinant $64$, equal counts through norm $25$,
+two nonorthogonal shortest vectors; equal counts through norm $25$ again after adding the summand $\langle3\rangle$
+& Section~\ref{sec:six}\\\bottomrule
+\end{tabular}
+\caption{Stages of \texttt{python -I -B check.py}.}\label{tab:stages}
+\end{table}
+
+Two options print the intermediate data of a single case: \texttt{--inspect-r4 5/2,3} shows the last-layer equation of
+a rank-four shape, and \texttt{--inspect-ray 7,14,14,16,28} shows the admissible data and the outcome of the final test
+for a rank-five weight list. A reader can redo either by hand from Sections~\ref{op:sec:four} and~\ref{sec:last}.
+
+\subsection{Negative controls}
+\texttt{python -I -B check.py --damage} changes one hypothesis at a time in memory and checks that the change is
+detected. The changes include dropping a feasible endpoint, suppressing a coincident demand, losing a sign, excluding a
+singleton interval (a direct check that the weak inequalities $2u-v\ge0$ and $v-2u\ge0$ keep the single ratio
+$v/u=2$), omitting the split at $c=x+a$, altering a generator, omitting the exceptional cone, making a
+determinant polynomial vanish, scaling the dual wrongly, altering a terminal row, admitting an extra row, shortening
+the final box, using a wrong denominator in rank four and damaging the rank-six codes. Two of the changes are coherent
+upstream changes that only a later stage can detect. One deliberately weaker test is reported as leaving the verdict
+unchanged, since the proof does not depend on it.
+
+\subsection{What a reader must check by hand}
+The program checks the finite statements. The following arguments are not computations and need a reader:
+the Poisson step and the pairing rule (Section~\ref{sec:prelim}); the specialization from real to rational weights
+(Section~\ref{op:sec:special}); the triangle, determinant and layer arguments of rank four (Section~\ref{op:sec:four});
+the two short planes, the orientation, the formula for $\det S$ and the options for $g$ in rank five
+(Section~\ref{op:sec:five}); the reduction rules behind the cone cover and the scalar tests, which say why each test
+is necessary and why each list of targets, choices and roots is complete (Sections~\ref{lf:cover} and~\ref{lf:scalar}); the splitting and the congruence of the last layer
+(Section~\ref{sec:last}); and the argument for rank six and higher (Section~\ref{sec:six}). Table~\ref{tab:map}
+gives the same division by step.
+
+In preparing this edition the finite steps of rank five were also recomputed by two separate implementations with
+different intermediate choices. They produce different intermediate lists and the same three weight lists of
+Proposition~\ref{lf:prop:rows}. Those implementations are not part of this distribution.
+
+\appendix
+
+\section{A worked branch}\label{lf:branch}
+
+We follow one branch of Sections~\ref{lf:cover} and~\ref{lf:scalar} from the gap orthant to the first row of
+Proposition~\ref{lf:prop:rows}. Rays are listed in lexicographic order and tuples refer to that order.
+
+\paragraph{The orthant.} $K_0$ has the rays $(0,0,0,0,1)$, $(0,0,0,1,1)$, $(0,1,1,1,1)$, $(1,1,1,1,1)$, $(1,1,2,2,2)$.
+The demands of round $1$ are $F_0=a$, $F_{-1}=b$, $F_1=2x+2a-b$ and $F_{-2}=2x-a+2b$, with tuples $(0,0,1,1,1)$,
+$(0,0,1,1,2)$, $(0,0,1,3,2)$ and $(0,0,1,3,5)$. The first two tuples are those of the targets $(0,1,0,0,0)$ and
+$(0,0,1,0,0)$, one pair each. No target has the tuple of $F_1$ or of $F_{-2}$: the first three values force $n_5=0$,
+$n_4=0$ and $n_2^2+n_3^2=1$, and then the value $3$ on $(1,1,1,1,1)$ would need $n_1^2=2$. So both are deficient. Each
+has $41$ candidate equations, and $F_{-2}$ is chosen because it comes first in the order of $i$.
+
+\paragraph{First section.} One candidate is $d=F_{-2}$, from the target $(0,0,0,0,1)$. The form $d-(2x-a+2b)$ takes
+the values $(1,1,0,-2,-3)$ on the rays. Lemma~\ref{lf:lem:section} keeps the zero ray $(0,1,1,1,1)$ and adds the
+cancellations
+\[
+(1,1,1,1,1)+2(0,0,0,0,1)=(1,1,1,1,3),\qquad (1,1,2,2,2)+3(0,0,0,0,1)=(1,1,2,2,5),
+\]
+\[
+(1,1,1,1,1)+2(0,0,0,1,1)=(1,1,1,3,3),\qquad (1,1,2,2,2)+3(0,0,0,1,1)=(1,1,2,5,5).
+\]
+Their gap supports are $\{3\}$, $\{1,5\}$, $\{1,4\}$, $\{2,5\}$ and $\{2,4\}$, all minimal, so the section is a
+four-dimensional cone with five rays.
+
+\paragraph{Second section.} On this cone $F_1$ has the tuple $(1,3,3,2,2)$, which no target has; it is the only
+deficient tuple, with $19$ candidates. The candidate $d=F_1$ gives the values $(0,0,0,3,3)$, so the section is the face
+spanned by $(0,1,1,1,1)$, $(1,1,1,1,3)$, $(1,1,1,3,3)$, on which $a=b$ and $d=2x+a$.
+
+\paragraph{Third section.} On this face $F_1$ and $F_{-2}$ have the same tuple $(1,3,3)$: both equal $d$. Coincident
+demands add, so this tuple carries two demands, but only the target $(0,0,0,0,1)$ has it, with one pair. The tuple is
+deficient with $13$ candidates. The candidate $a+b=F_{-2}$, from the target $(0,1,1,0,0)$, gives the values $(1,-1,-1)$
+and the section with rays
+\[
+(1,1,1,1,3)+(0,1,1,1,1)=(1,2,2,2,4),\qquad (1,1,1,3,3)+(0,1,1,1,1)=(1,2,2,4,4).
+\]
+On this two-ray cone ($x=1$, $a=b=2$, $d=4$, $2\le c\le 4$) the round-one demands have the profiles $(2,2)$ twice and
+$(4,4)$ twice; the targets supply two and three pairs respectively. There is no shortage, both rays have $x>0$, and the
+cone is retained.
+
+\paragraph{The intervals.} The form $c-x-a$ is $-1$ at $(1,2,2,2,4)$ and $1$ at $(1,2,2,4,4)$, so the split ray
+$(1,2,2,3,4)$ is listed, together with the viable end ray $(1,2,2,4,4)$; the end ray $(1,2,2,2,4)$ has $c=b$ and is not
+viable. On the piece from $r'=(1,2,2,2,4)$ to $s'=(1,2,2,3,4)$ we have $m=c$, $L_0=15$ at both ends and $S=15$. The
+binary demands of norm at most $15$ have the profiles
+\begin{center}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Profile & Vectors $ie_1+je_2$, as $(i,j)$ & Demand & Supply\\
+\midrule
+$(2,2)$ & $(-1,1)$, $(0,1)$ & 2 & 2\\
+$(4,4)$ & $(-2,1)$, $(1,1)$ & 2 & 3\\
+$(7,7)$ & $(-1,2)$ & 1 & 8\\
+$(8,8)$ & $(-3,1)$, $(2,1)$, $(-2,2)$, $(0,2)$ & 4 & 12\\
+$(11,11)$ & $(-3,2)$, $(1,2)$ & 2 & 12\\
+$(14,14)$ & $(-4,1)$, $(3,1)$ & 2 & 16\\
+\bottomrule
+\end{tabular}
+\end{center}
+so test~1 finds no shortage. Of the $23$ choices of test~2, all but one are discarded by the inequalities or closed by
+a shortage. The remaining choice has $t=x+c$ and $t'=b+c$, that is $p=m+x-t=0$ and $q=m+a-t'=a-b=0$ identically.
+
+\paragraph{The polynomials.} With $p=q=0$ and $h=x$ we get $D=(4xa-x^2)c$ and $A=x\bigl(4ab-(4a-x)c\bigr)$. On the piece,
+$w=ur'+vs'=(u+v,\,2(u+v),\,2(u+v),\,2u+3v,\,4(u+v))$, and
+\[
+P_0=A=(u+v)^2(2u-5v),\qquad P_x=-32(u+v)^5v(3u+5v),\qquad P_a=P_b=-128(u+v)^5v(u+2v).
+\]
+None vanishes identically. $P_0(1,t)=2-t-8t^2-5t^3$ has lowest coefficient $2$ and highest $-5$, so a positive rational
+root lies among $1,2,1/5,2/5$; only $t=2/5$ is a root. The other polynomials have no positive root (their zero at $v=0$ is
+the end ray $r'$). The root gives $5r'+2s'=(7,14,14,16,28)$.
+
+\paragraph{The scalar tests.} For $(7,14,14,16,28)$ we have $h=7$, $N=84$ and $M=16=c$; the remainders up to $44$ are, as
+norm and pairs, $16{:}1$, $21{:}4$, $23{:}2$, $28{:}1$, $30{:}4$, $35{:}6$, $37{:}8$, $42{:}8$, $44{:}8$. The options are
+$P\in\{0,7\}$ and $Q\in\{-14,-7,0,7,14\}$, and the admissible values of $4\det S$ are $5488$ (for $g=0$) and $5047$ (for
+$g=3/112$), both at least $b(4xa-h^2)=4802$. Only $(P,Q)=(0,0)$, with $4\det S=5488$, is admissible, and its lattice
+$S$ passes (e). On the dual side $k=112$, the weights are $(4,7,8,8,16)$, $H=0$ and $N=88$; then $M=8$, $P\in\{0,4\}$,
+$Q=0$, and only $(P,Q)=(4,0)$ gives the required value $784$; it passes (e). The row survives both tests and is
+excluded in Section~\ref{sec:last}.
+
+The other rays listed on this branch fail the primal test at (d). For $(1,2,2,4,4)$ and $(1,2,2,3,4)$ the only admissible
+value is $4\det S=4xab=16$, while $M=3$ and the options $P\in\{0,1\}$, $Q\in\{-2,\ldots,2\}$ give the values
+$21,20,17,13,17,19,19,17$. On the second piece, from $(1,2,2,3,4)$ to $(1,2,2,4,4)$, where $m=x+a$, test~1 again finds
+no shortage; a shortage of test~2 lists the single point $(2,4,4,7,8)$, and the two choices that reach test~3 have no
+root. For $(2,4,4,7,8)$ the only admissible value is $128$, $M=6$, and none of the $23$ values for $P\in\{0,1,2\}$,
+$Q\in\{-4,\ldots,4\}$ equals $128$.
+
+\section{The nine rank-four shapes by hand}\label{op:app:nine}
+
+This appendix checks Lemma~\ref{op:lem:nine} without a computer. For a pattern $(u,v,w,z)$ of $n_1$ the first equation gives
+\[
+ b=b(a)=\frac{2-u^2+(2-v^2)a}{1+w^2+z^2a}.
+\]
+The nine patterns of Lemma~\ref{op:lem:budget} give the following functions; the last column is the set of $a>1$ with $a\le b(a)<a+1$.
+\begin{center}
+\begin{tabular}{lll}\toprule
+pattern of $n_1$ & $b(a)$ & admissible $a$\\\midrule
+$(0,1,0,0)$ & $a+2$ & none\\
+$(0,0,1,0)$, $(1,1,0,0)$ & $a+1$ & none\\
+$(0,0,0,1)$ & $2$ & $1<a\le2$\\
+$(1,0,1,0)$ & $a+1/2$ & all $a>1$\\
+$(0,1,1,0)$ & $1+a/2$ & $1<a\le2$\\
+$(1,0,0,1)$ & $(1+2a)/(1+a)$ & $1<a\le(1+\sqrt5)/2$\\
+$(0,1,0,1)$ & $(2+a)/(1+a)$ & $1<a\le\sqrt2$\\
+$(0,0,1,1)$ & $(2+2a)/(2+a)$ & $1<a\le\sqrt2$\\\bottomrule
+\end{tabular}
+\end{center}
+For a pattern $(u',v',w',z')$ of $n_2$, substituting $b(a)$ into the second equation and multiplying by the positive denominator $1+w^2+z^2a$ gives an equation $Ka^2+Ma+N=0$; we divide it by the greatest common divisor of its coefficients, so that $K,M,N$ are coprime integers and choose the sign so the first nonzero coefficient is positive.
+We order the seventeen patterns of $n_2$ by square sum and then lexicographically:
+$(0,0,0,1)$, $(0,0,1,0)$, $(0,1,0,0)$, $(0,0,1,1)$, $(0,1,0,1)$, $(0,1,1,0)$, $(1,0,0,1)$, $(1,0,1,0)$, $(1,1,0,0)$, $(0,1,1,1)$, $(1,0,1,1)$, $(1,1,0,1)$, $(1,1,1,0)$, $(0,0,0,2)$, $(0,0,2,0)$, $(0,2,0,0)$, $(1,1,1,1)$.
+
+\emph{The pattern $(0,0,0,1)$, $b=2$.} Then $n_2=6-a$, and after cancelling $1+a$ the equation is linear: $a=(6-u'^2-2w'^2)/(1+v'^2+2z'^2)$. In $1<a\le2$ this gives exactly
+$a=2$ from $(0,0,0,1)$ and $(0,1,1,0)$; $a=5/3$ from $(1,0,0,1)$; $a=3/2$ from $(0,1,0,1)$ and $(1,1,1,0)$; $a=4/3$ from $(0,0,1,1)$; $a=5/4$ from $(1,1,0,1)$; and $a=6/5$ from $(0,2,0,0)$.
+The other nine patterns $(0,0,1,0)$, $(0,1,0,0)$, $(1,0,1,0)$, $(1,1,0,0)$, $(0,1,1,1)$, $(1,0,1,1)$, $(0,0,0,2)$, $(0,0,2,0)$, $(1,1,1,1)$ give $a=4$, $3$, $3$, $5/2$, $1$, $1$, $2/3$, $-2$, $3/4$ respectively, outside the range.
+
+\emph{The patterns $(1,0,1,0)$ and $(0,1,1,0)$.} Here $n_2=3+a$ and $n_2=4$. The admissible rational roots are
+$a=2$ from $(0,0,0,1)$, $a=3/2$ from $(0,1,0,1)$ and $(1,1,1,0)$, and $a=5/2$ from $(0,1,1,0)$ for $b=a+1/2$; and
+$a=2$ from $(0,0,0,1)$ and $(0,1,1,0)$, and $a=4/3$ from $(1,1,1,0)$ for $b=1+a/2$.
+Every other pattern gives no root, a root outside the admissible range, rational roots at most $1$, or a quadratic whose discriminant is not a square.
+
+\emph{The three remaining patterns.} For $b=(1+2a)/(1+a)$, $(2+a)/(1+a)$ and $(2+2a)/(2+a)$ the discriminant $M^2-4KN$ is a square for $5$, $4$ and $5$ of the seventeen patterns. Every such rational root is $\le1$ or equals $2$, which exceeds the admissible bounds $(1+\sqrt5)/2$ and $\sqrt2$. The remaining discriminants are, in this order of the patterns of $n_2$ with the square cases omitted,
+\begin{align*}
+ &(1+2a)/(1+a):&& 21,\ 12,\ 40,\ 73,\ 28,\ 5,\ 12,\ 33,\ 52,\ 17,\ 145,\ 8;\\
+ &(2+a)/(1+a):&& 20,\ 13,\ 8,\ 8,\ 33,\ 40,\ 13,\ 41,\ 61,\ 24,\ 145,\ -7,\ 40;\\
+ &(2+2a)/(2+a):&& 28,\ 17,\ 8,\ 8,\ 12,\ 73,\ 17,\ 97,\ 33,\ 304,\ 176,\ 73,
+\end{align*}
+and none of them is a square ($-7$ is negative).
+
+Altogether the admissible rational roots come from exactly the fifteen pairs of patterns of Lemma~\ref{op:lem:nine}. The roots $a=1$ that appear are excluded by $s_1<s_2$, and the boundary $b=a+1$ is excluded by $s_3<s_1+s_2$.
+
+\begin{thebibliography}{9}\small
+\bibitem{Conway} J.~H.~Conway, \emph{The sensual (quadratic) form}, Carus Mathematical Monographs, vol.~26,
+Mathematical Association of America, Washington, DC, 1997, with the assistance of F.~Y.~C.~Fung. Cited here only
+through \cite{NRR}; not consulted.
+\bibitem{NRR} E.~Nilsson, J.~Rowlett and F.~Rydell, \emph{The isospectral problem for flat tori from three
+perspectives}, Bull.\ Amer.\ Math.\ Soc.\ (N.S.) \textbf{60} (2023), no.~1, 39--83,
+\href{https://doi.org/10.1090/bull/1770}{doi:10.1090/bull/1770}. Statement numbers are cited from
+\href{https://arxiv.org/abs/2110.09457v2}{arXiv:2110.09457v2} (1~March 2022): Theorem~2.35 on p.~12,
+Proposition~3.14 and its proof on pp.~18--19.
+\bibitem{Rydell} F.~Rydell, \href{https://gupea.ub.gu.se/server/api/core/bitstreams/27343d34-fb1f-4b4e-b381-70451449a542/content}{\emph{Three Perspectives of Schiemann's Theorem}},
+master's thesis, Department of Mathematical Sciences, Chalmers University of Technology and
+University of Gothenburg, 2020. See the question preceding Conjecture~3.3.1.
+\bibitem{Sch} A.~Schiemann, \emph{Ternary positive definite quadratic forms are determined by their theta series},
+Math.\ Ann.\ \textbf{308} (1997), 507--517, \href{https://doi.org/10.1007/s002080050086}{doi:10.1007/s002080050086}.
+\end{thebibliography}
+\end{document}

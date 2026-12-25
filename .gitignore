@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.aux
+*.out
+*.log
+*.synctex.gz
